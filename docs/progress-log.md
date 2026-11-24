@@ -2,7 +2,7 @@
 
 Catatan kerja per sesi. Waktu memakai zona Asia/Jakarta.
 
-## 2026-11-24 07:28 (Asia/Jakarta)
+## 2026-11-24 14:29 (Asia/Jakarta)
 Planned: Fase 0 dari KICKOFF.md — scaffold repositori sesuai struktur di CLAUDE.md (backend FastAPI,
 frontend Next.js, Docker Compose, .env.example, .gitignore, README, docs), lalu verifikasi
 `docker compose up` dan endpoint `/health`.
@@ -54,7 +54,7 @@ Decisions:
 Next: Fase 1 — UI/UX (user flow per peran, design tokens, wireframe dan mockup hi-fi 12 layar,
 screenshot ke `docs/ui/`).
 
-## 2026-11-24 07:53 (Asia/Jakarta)
+## 2026-11-24 14:53 (Asia/Jakarta)
 Planned: Menyiapkan tool desain untuk Fase 1 (UI/UX). Permintaan: memakai FigCraft lewat MCP,
 bukan Figma.
 
@@ -91,3 +91,48 @@ Decisions:
 
 Next: Restart sesi agar server `figcraft` termuat, lalu Fase 1 — user flow per peran, design
 tokens, wireframe dan mockup hi-fi 12 layar, screenshot ke `docs/ui/`.
+
+## 2026-11-24 15:02 (Asia/Jakarta)
+Planned: Memeriksa ulang permintaan scaffold Fase 0 terhadap isi repositori, lalu memverifikasi
+kembali `docker compose up` dan endpoint `/health` dari kondisi bersih (Docker mati, container
+belum ada).
+
+Done:
+- Audit isi repositori terhadap permintaan: seluruh butir sudah ada dan sudah ter-commit pada
+  `2bd6157` dan `4394ce8`. Backend FastAPI dengan konfigurasi dari environment dan endpoint
+  `/health`, SQLAlchemy dan Alembic, pytest siap jalan; frontend Next.js App Router dengan
+  TypeScript, Tailwind, shadcn/ui, dan halaman placeholder; `docker-compose.yml` berisi tiga
+  layanan `db`, `backend`, `frontend`; `.env.example` tersedia; `.gitignore` mengecualikan `.env`
+  dan tetap mengikutkan `.env.example`; README memuat cara menjalankan dan catatan data seed
+  sintetis pada baris 15-17; `docs/progress-log.md` dan `docs/risk-register.md` berisi R1-R6.
+  Tidak ada berkas baru yang perlu dibuat pada sesi ini.
+- Memperbaiki stempel waktu dua entri log sebelumnya. Kepala entri tertulis `07:28` dan `07:53`
+  dengan label `(Asia/Jakarta)`, padahal itu jam UTC. Waktu Asia/Jakarta yang sebenarnya adalah
+  `14:29` dan `14:53`, sesuai tanggal commit `git log --date=format:'%Y-%m-%d %H:%M %z'`
+  (`2bd6157` pada 14:29 +0700, `4394ce8` pada 14:53 +0700). Jam sistem saat sesi ini: `date`
+  mengembalikan `Tue Nov 24 14:59:40 SEAST 2026` dan `date -u` mengembalikan `07:59:40 UTC`,
+  jadi waktu lokal mesin memang GMT+7.
+
+Verifikasi nyata (dijalankan ulang pada sesi ini, dari kondisi tanpa container):
+- `docker compose up -d --build` -> exit 0. `umkm_db` healthy, `umkm_backend` healthy,
+  `umkm_frontend` up.
+- `GET http://localhost:8000/health` -> HTTP 200,
+  `{"status":"ok","app":"UMKM Kuliner API","env":"development","database":"ok"}`.
+- `GET http://localhost:8000/api/health` -> HTTP 200, isi sama.
+- `GET http://localhost:3000/` -> HTTP 200.
+- `docker compose exec backend pytest -q` -> 3 tes lulus, sisa satu DeprecationWarning dari
+  `starlette.testclient` tentang alias `anyio.abc.BlockingPortal` (bukan kegagalan).
+- `docker compose exec backend alembic current` -> berjalan, belum ada revisi (sesuai rencana).
+
+Blocked / issues:
+- Permintaan pertama ke `/health` mengembalikan HTTP 000 (koneksi gagal) karena backend masih
+  dalam proses start. Tiga permintaan berikutnya mengembalikan HTTP 200 secara konsisten setelah
+  container berstatus healthy. Jadi perlu menunggu healthcheck, bukan cacat pada endpoint.
+
+Decisions:
+- Tidak membangun ulang scaffold yang sudah ada dan sudah ter-commit. Permintaan ulang dijawab
+  dengan audit dan verifikasi ulang, agar riwayat git tetap menjadi bukti yang bersih (aturan
+  CLAUDE.md: commit kecil, jangan squash, jangan mengarang hasil).
+
+Next: Fase 1 — UI/UX dengan FigCraft: user flow per peran, design tokens, wireframe dan mockup
+hi-fi 12 layar, screenshot ke `docs/ui/`.
