@@ -1,172 +1,216 @@
-# Design Tokens
+# Design Tokens — Stitch "KulinerData"
 
-Arah desain dari PRD bagian 9: bersih, mode terang, nuansa hangat untuk F&B, satu warna aksen,
-tipografi mudah dibaca, layar kasir ramah sentuhan untuk tablet.
+Source: Stitch project `projects/17205036599043194338` ("KulinerData UMKM Login Portal").
+Extracted on 2026-11-24 from the `tailwind.config` block embedded in each screen's exported HTML
+(`docs/ui/stitch/*.html`).
 
-Sumber kebenaran token berada di `frontend/app/globals.css` (variabel CSS, format HSL yang
-dipakai shadcn/ui) dan dipetakan ke utilitas Tailwind di `frontend/tailwind.config.ts`.
-Nilai heksadesimal di bawah adalah hasil konversi dari HSL yang sama, dipakai saat menggambar
-mockup di FigCraft.
+These values are the **source of truth for appearance** (CLAUDE.md). Behaviour follows `PRD.md`.
+Phase 3 replaces the placeholder scale currently in `frontend/tailwind.config.ts` and
+`frontend/app/globals.css` with the values below.
 
-## 1. Warna
+## Verification note
 
-Satu warna aksen: oranye bakar (`primary`). Netral dibuat hangat (bersemu krem), bukan abu-abu
-dingin, agar cocok untuk kuliner.
+The `tailwind.config` block was compared across the three screens exported so far
+(`01-login.html`, `02-dashboard.html`, `03-daftar-produk.html`). The colour, radius, spacing,
+font-family and font-size maps are **byte-identical** apart from key ordering, so the project uses
+one shared design system rather than per-screen styling. The remaining nine screens were not yet
+compared; see `coverage.md`.
 
-### 1.1 Dasar dan permukaan
+## 1. Colour
 
-| Token | HSL | Hex | Dipakai untuk |
-|---|---|---|---|
-| `background` | `40 33% 98%` | `#FCFAF8` | Latar halaman |
-| `foreground` | `24 10% 10%` | `#1C1917` | Teks utama |
-| `card` | `0 0% 100%` | `#FFFFFF` | Permukaan kartu, tabel, panel |
-| `card-foreground` | `24 10% 10%` | `#1C1917` | Teks di atas kartu |
-| `muted` | `36 25% 95%` | `#F5F3EF` | Latar baris tabel bergantian, kepala tabel |
-| `muted-foreground` | `24 6% 45%` | `#7A716C` | Teks sekunder, label, satuan |
-| `accent` | `36 40% 92%` | `#F3ECE2` | Latar hover, chip kategori |
-| `accent-foreground` | `24 10% 18%` | `#322D29` | Teks di atas accent |
-| `secondary` | `36 30% 94%` | `#F4F1EB` | Tombol sekunder |
-| `secondary-foreground` | `24 10% 18%` | `#322D29` | Teks tombol sekunder |
-| `border` | `30 15% 88%` | `#E5E0DC` | Garis pemisah, batas kartu |
-| `input` | `30 15% 88%` | `#E5E0DC` | Batas field |
-| `ring` | `24 85% 45%` | `#D45F11` | Cincin fokus keyboard |
+The palette is a Material 3 scheme in warm terracotta over an off-white, slightly warm surface.
+It satisfies the PRD's "clean, light mode, one accent colour" guidance: the single accent is
+terracotta, and every other hue is a neutral warm grey or a status colour.
 
-### 1.2 Aksen dan status
+`darkMode: "class"` is declared in the config, but **no dark values are defined**, so the design is
+light-mode only. That matches PRD section 9.
 
-| Token | HSL | Hex | Dipakai untuk |
-|---|---|---|---|
-| `primary` | `24 85% 45%` | `#D45F11` | Tombol utama, tautan aktif, seri utama grafik |
-| `primary-foreground` | `40 33% 98%` | `#FCFAF8` | Teks di atas primary |
-| `destructive` | `0 72% 45%` | `#C52020` | Hapus, void, pesan error, badge Stok habis |
-| `destructive-foreground` | `40 33% 98%` | `#FCFAF8` | Teks di atas destructive |
-| `success` | `145 55% 34%` | `#27864F` | Badge Stok aman, konfirmasi transaksi tersimpan |
-| `warning` | `35 92% 48%` | `#EB8D0A` | Badge Stok menipis, baris peringatan restock |
+### Primary (accent — terracotta)
 
-`success` dan `warning` ditambahkan pada fase ini karena PRD FR-11 dan FR-19 memerlukan penanda
-status stok yang dapat dibedakan. Keduanya ikut ditulis ke `frontend/app/globals.css` dan
-`frontend/tailwind.config.ts` agar token dokumen dan kode tidak berbeda.
+| Token | Hex |
+|---|---|
+| `primary` | `#9b2f00` |
+| `on-primary` | `#ffffff` |
+| `primary-container` | `#c2410c` |
+| `on-primary-container` | `#ffece7` |
+| `primary-fixed` | `#ffdbd0` |
+| `primary-fixed-dim` | `#ffb59d` |
+| `on-primary-fixed` | `#390c00` |
+| `on-primary-fixed-variant` | `#832600` |
 
-### 1.3 Aturan status stok
+`primary-container` (`#c2410c`) is the colour actually used for primary buttons, active navigation
+items, focus rings and chart strokes. `primary` (`#9b2f00`) is the darker hover state.
 
-| Kondisi | Badge | Warna |
-|---|---|---|
-| `stock = 0` | Stok habis | `destructive` |
-| `stock <= min_stock` | Stok menipis | `warning` |
-| `stock > min_stock` | Stok aman | `success` |
+### Secondary (warm neutral)
 
-Warna tidak dipakai sebagai satu-satunya pembeda. Setiap badge selalu membawa teks.
+| Token | Hex |
+|---|---|
+| `secondary` | `#645d58` |
+| `on-secondary` | `#ffffff` |
+| `secondary-container` | `#eae1da` |
+| `on-secondary-container` | `#6a635e` |
+| `secondary-fixed` | `#eae1da` |
+| `secondary-fixed-dim` | `#cec5bf` |
+| `on-secondary-fixed` | `#1f1b17` |
+| `on-secondary-fixed-variant` | `#4b4641` |
 
-## 2. Tipografi
+### Tertiary (amber — used for "stok menipis")
 
-Keluarga huruf: **Inter**, fallback `ui-sans-serif, system-ui, "Segoe UI", sans-serif`.
-Dipilih karena angka mudah dibaca pada nominal Rupiah dan tabel padat.
+| Token | Hex |
+|---|---|
+| `tertiary` | `#824500` |
+| `on-tertiary` | `#ffffff` |
+| `tertiary-container` | `#a65900` |
+| `on-tertiary-container` | `#ffede1` |
+| `tertiary-fixed` | `#ffdcc3` |
+| `tertiary-fixed-dim` | `#ffb77d` |
+| `on-tertiary-fixed` | `#2f1500` |
+| `on-tertiary-fixed-variant` | `#6e3900` |
 
-Angka pada kolom nominal dan jumlah memakai angka dengan lebar sama (`font-variant-numeric:
-tabular-nums`) supaya kolom tetap lurus.
+### Error
 
-| Peran teks | Ukuran | Tebal | Tinggi baris | Dipakai untuk |
+| Token | Hex |
+|---|---|
+| `error` | `#ba1a1a` |
+| `on-error` | `#ffffff` |
+| `error-container` | `#ffdad6` |
+| `on-error-container` | `#93000a` |
+
+### Surface and background
+
+| Token | Hex |
+|---|---|
+| `background` | `#fff8f5` |
+| `on-background` | `#1e1b19` |
+| `surface` | `#fff8f5` |
+| `on-surface` | `#1e1b19` |
+| `surface-variant` | `#e9e1dd` |
+| `on-surface-variant` | `#59413a` |
+| `surface-bright` | `#fff8f5` |
+| `surface-dim` | `#e0d8d5` |
+| `surface-container-lowest` | `#ffffff` |
+| `surface-container-low` | `#faf2ee` |
+| `surface-container` | `#f4ece8` |
+| `surface-container-high` | `#eee7e3` |
+| `surface-container-highest` | `#e9e1dd` |
+| `surface-tint` | `#ac3400` |
+
+Cards sit on `surface-container-lowest` (pure white) against a `background` of `#fff8f5`.
+
+### Outline and inverse
+
+| Token | Hex |
+|---|---|
+| `outline` | `#8d7168` |
+| `outline-variant` | `#e1bfb5` |
+| `inverse-surface` | `#33302d` |
+| `inverse-on-surface` | `#f7efeb` |
+| `inverse-primary` | `#ffb59d` |
+
+## 2. Typography
+
+One family for all text: **Plus Jakarta Sans**, loaded from Google Fonts at weights
+400, 500, 600 and 700. Icons use **Material Symbols Outlined**.
+
+Every `fontFamily` key in the Stitch config maps to `["Plus Jakarta Sans"]`, so the named roles
+below differ only in size, line height, letter spacing and weight.
+
+| Role | Size | Line height | Letter spacing | Weight |
 |---|---|---|---|---|
-| `display` | 32 px | 700 | 40 px | Angka besar KPI dashboard |
-| `h1` | 24 px | 600 | 32 px | Judul halaman |
-| `h2` | 20 px | 600 | 28 px | Judul kartu dan bagian |
-| `h3` | 16 px | 600 | 24 px | Subjudul, kepala tabel |
-| `body` | 14 px | 400 | 20 px | Teks isi, sel tabel |
-| `body-lg` | 16 px | 400 | 24 px | Teks isi layar kasir (jarak pandang tablet) |
-| `label` | 13 px | 500 | 18 px | Label field, nama kolom |
-| `caption` | 12 px | 400 | 16 px | Keterangan, stempel waktu |
-| `mono` | 13 px | 400 | 20 px | SQL di layar AI Assistant, nomor invoice, SKU |
+| `display-lg` | 32px | 40px | -0.02em | 700 |
+| `display-md` | 24px | 32px | -0.015em | 700 |
+| `headline-lg` | 20px | 28px | -0.01em | 600 |
+| `headline-md` | 18px | 24px | — | 600 |
+| `headline-sm` | 16px | 22px | — | 600 |
+| `body-lg` | 16px | 24px | — | 400 |
+| `body-md` | 14px | 20px | — | 400 |
+| `body-sm` | 12px | 16px | — | 400 |
+| `label-lg` | 14px | 20px | — | 600 |
+| `label-md` | 12px | 16px | — | 600 |
+| `label-sm` | 11px | 14px | — | 500 |
+| `numeric-stat` | 28px | 36px | -0.01em | 700 |
+| `numeric-table` | 14px | 20px | — | 500 |
 
-Huruf monospasi: `ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace`.
+`numeric-stat` is for KPI figures such as `Rp 2.450.000`. `numeric-table` is for figures inside
+tables. Both matter for this project because every Rupiah amount is a number the owner reads at a
+glance, so phase 3 should keep these roles rather than collapsing them into `body-*`.
+
+Note: `display-lg` and `display-md` are declared in the config but were not seen in use on the
+three screens exported so far; headings there use `headline-lg` and below.
 
 ## 3. Radius
 
-Nilai dasar `--radius: 0.625rem` (10 px), sama dengan `frontend/app/globals.css`.
+| Token | Value |
+|---|---|
+| `DEFAULT` | 0.25rem (4px) |
+| `lg` | 0.5rem (8px) |
+| `xl` | 0.75rem (12px) |
+| `full` | 9999px |
 
-| Token | Nilai | Dipakai untuk |
-|---|---|---|
-| `radius-sm` | 6 px | Badge, chip, field kecil |
-| `radius-md` | 8 px | Tombol, input |
-| `radius-lg` | 10 px | Kartu, panel, dialog |
-| `radius-xl` | 14 px | Tombol produk di layar kasir |
-| `radius-full` | 9999 px | Avatar, indikator bulat |
+Cards and panels use `xl`. Buttons, inputs, table wrappers and chips use `lg`. Status pills and
+avatars use `full`.
 
 ## 4. Spacing
 
-Skala kelipatan 4 px. Nama mengikuti satuan Tailwind.
-
-| Token | Nilai | Dipakai untuk |
-|---|---|---|
-| `space-1` | 4 px | Jarak ikon ke teks |
-| `space-2` | 8 px | Jarak antar elemen dalam satu baris |
-| `space-3` | 12 px | Padding dalam sel tabel |
-| `space-4` | 16 px | Padding kartu, jarak antar field |
-| `space-6` | 24 px | Jarak antar kartu, padding kartu besar |
-| `space-8` | 32 px | Padding halaman, jarak antar bagian |
-| `space-12` | 48 px | Jarak atas judul halaman pada layar lebar |
-
-## 5. Tata letak
-
-| Item | Nilai |
+| Token | Value |
 |---|---|
-| Lebar frame desktop | 1440 x 1024 px |
-| Lebar frame tablet (kasir) | 1194 x 834 px, orientasi mendatar |
-| Lebar sidebar | 240 px, menyusut ke 72 px (hanya ikon) di bawah 1280 px |
-| Lebar maksimum isi | 1200 px, ditengahkan |
-| Tinggi header halaman | 64 px |
-| Kolom grid | 12 kolom, gutter 24 px |
-| Panel keranjang kasir | 380 px, menempel di kanan, selalu terlihat |
+| `space-xs` | 0.25rem (4px) |
+| `space-sm` | 0.5rem (8px) |
+| `space-md` | 1rem (16px) |
+| `space-lg` | 1.5rem (24px) |
+| `space-xl` | 2rem (32px) |
+| `margin` | 1rem (16px) |
+| `margin-desktop` | 2rem (32px) |
+| `gutter` | 1.25rem (20px) |
+| `gutter-desktop` | 1.5rem (24px) |
 
-## 6. Elevasi
+`margin-desktop` is the page padding on dashboard screens (`p-margin-desktop`). Default Tailwind
+spacing utilities are used freely alongside these named tokens.
 
-| Token | Nilai | Dipakai untuk |
+## 5. Layout shell
+
+Taken from `02-dashboard.html` and `03-daftar-produk.html`, which share one shell:
+
+- Fixed left sidebar, width `240px` (`w-60`), white, right border `1px` `#E7E5E4`.
+- Sidebar header `h-16` with the KulinerData logo and the subtitle "Manajemen F&B".
+- Sidebar navigation, in this order: Dashboard, Kasir / POS, Produk, Manajemen Stok,
+  Riwayat Transaksi, Laporan Penjualan, AI Assistant, Rekomendasi Restock, Manajemen Pengguna.
+- Sidebar footer: user avatar with initials, name, role badge, then Profil and Keluar links.
+- Fixed top header `h-16`, offset by the sidebar (`left-60`), translucent white with
+  `backdrop-blur-md`, holding the screen title plus a role badge.
+- Main content `pt-16 p-margin-desktop` on `background`, with content stacked in a
+  `flex flex-col gap-6`.
+
+The active navigation item uses background `#FFF7ED` with text `#C2410C`.
+
+## 6. Known inconsistency to carry into phase 3
+
+The sidebar and parts of the dashboard shell use **raw hex values from Tailwind's `stone` palette**
+instead of the design tokens:
+
+| Raw value | Used for | Nearest token |
 |---|---|---|
-| `shadow-sm` | `0 1px 2px rgba(28, 25, 23, 0.06)` | Kartu diam |
-| `shadow-md` | `0 4px 12px rgba(28, 25, 23, 0.08)` | Kartu hover, dropdown |
-| `shadow-lg` | `0 12px 32px rgba(28, 25, 23, 0.12)` | Dialog, panel keranjang |
+| `#E7E5E4` | sidebar and header borders | `outline-variant` `#e1bfb5` |
+| `#57534E` | inactive navigation text | `secondary` `#645d58` |
+| `#78716C` | muted icons and captions | `secondary` `#645d58` |
+| `#1E1B19` | headings | `on-surface` `#1e1b19` (identical) |
+| `#FFF7ED` | active navigation background | none exactly; near `primary-container` at low opacity |
+| `#F5F5F4` | inner divider in sidebar footer | `surface-container-low` `#faf2ee` |
 
-## 7. Aturan ramah sentuhan (layar kasir)
+Status colours also reach outside the token set: the dashboard uses Tailwind `amber-*`,
+`emerald-*` and `red-*` utilities for the stock warning card, the "Outlet Buka" dot and the
+critical-stock row, while the product list uses the `tertiary-*` and `error-*` tokens for the same
+meanings.
 
-Berlaku untuk layar 6 (Kasir / POS), target tablet 1194 x 834.
+Phase 3 should map each raw value to its nearest token rather than copying the hex, and should pick
+**one** convention for stock status. `tertiary` for "menipis" and `error` for "habis" is the
+token-based choice and is what the product list already does. This is recorded as a gap in
+`coverage.md` rather than silently resolved, per CLAUDE.md.
 
-| Item | Nilai minimum |
-|---|---|
-| Target sentuh | 44 x 44 px |
-| Tombol produk | 160 x 112 px |
-| Tombol jumlah plus dan minus | 48 x 48 px |
-| Tombol simpan transaksi | tinggi 56 px, selebar panel keranjang |
-| Jarak antar target sentuh | 12 px |
-| Ukuran teks terkecil di layar kasir | 14 px, nama produk 16 px |
+## 7. Viewport
 
-Tidak ada aksi di layar kasir yang hanya bisa dijangkau lewat hover atau klik kanan.
-
-## 8. Format tampilan
-
-Mengikuti NFR-03. Implementasi ada di `frontend/lib/format.ts`.
-
-| Jenis | Format | Contoh |
-|---|---|---|
-| Rupiah | `Rp` lalu pemisah ribuan titik, tanpa desimal | `Rp 12.500` |
-| Tanggal panjang | hari, bulan panjang, tahun | `24 November 2026` |
-| Tanggal pendek | `dd/mm/yyyy` | `24/11/2026` |
-| Waktu | 24 jam | `14.35` |
-| Jumlah dan satuan | angka lalu satuan | `12 porsi` |
-| Persentase | satu angka desimal | `12,5%` |
-
-## 9. Komponen berulang
-
-Komponen shadcn/ui yang dipakai ulang di seluruh layar, dibangun sebagai komponen di berkas
-FigCraft dan sebagai komponen React pada fase 3.
-
-| Komponen | Keadaan yang digambar |
-|---|---|
-| Sidebar navigasi | Item diam, hover, aktif, nonaktif karena peran |
-| Header halaman | Judul, keterangan, tombol aksi kanan |
-| Kartu KPI | Normal, memuat (skeleton), error |
-| Tabel data | Normal, baris hover, kosong, memuat, error |
-| Badge status stok | Aman, menipis, habis |
-| Tombol | Primary, secondary, destructive, ghost, nonaktif, sedang memproses |
-| Field input | Normal, fokus, error dengan pesan, nonaktif |
-| Dialog | Konfirmasi dan form |
-| Balon chat AI | Pertanyaan pengguna, jawaban, sedang berpikir, ditolak, error |
-| Blok SQL | Tertutup dan terbuka |
-| Panel keranjang | Kosong dan berisi item |
+Every screen was exported at desktop width only (`1600px` or `2560px`, `deviceType: DESKTOP`).
+There is no tablet or mobile variant in the Stitch project. PRD NFR-03 requires the UI to be
+responsive for laptop and tablet, and PRD section 9 requires the cashier screen to be
+touch-friendly for tablets, so those breakpoints must be derived in phase 3 from the existing
+visual language. Recorded as a gap in `coverage.md`.

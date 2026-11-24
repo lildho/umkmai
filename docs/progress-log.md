@@ -163,3 +163,76 @@ Next:
 - Fase 1: setelah project ditetapkan, unduh 12 layar (gambar dan HTML) ke `docs/ui/stitch/`,
   tulis `docs/ui/coverage.md` terhadap PRD bagian 9 termasuk catatan tidak adanya varian tablet,
   lalu ekstrak design tokens ke `docs/ui/design-tokens.md`.
+
+## 2026-11-24 16:06 (Asia/Jakarta)
+
+Planned:
+- Menjalankan Fase 1: ambil desain dari Stitch project yang sudah ditetapkan, simpan ke
+  `docs/ui/stitch/`, tulis `docs/ui/coverage.md` terhadap 12 layar PRD bagian 9, dan ekstrak design
+  tokens ke `docs/ui/design-tokens.md`.
+
+Done:
+- Project ditetapkan: `projects/17205036599043194338` ("KulinerData UMKM Login Portal"), atas
+  konfirmasi pengembang. Dua project lain hari itu diperlakukan sebagai draf yang sudah digantikan
+  dan tidak diperiksa layar per layar.
+- Mengunduh **12 dari 12 screenshot** ke `docs/ui/stitch/` (`01-login.png` dan 11 berkas `.jpg`,
+  total 3,0 MB). Satu PNG dan sebelas JPEG, ekstensi mengikuti `mimeType` dari payload.
+- Mengunduh **3 dari 12 ekspor HTML**: `01-login.html`, `02-dashboard.html`,
+  `03-daftar-produk.html`.
+- Menulis `docs/ui/design-tokens.md`: palet Material 3 terracotta lengkap (primary, secondary,
+  tertiary, error, surface, outline, inverse), skala tipografi 13 peran dengan ukuran, line height,
+  letter spacing, dan weight, radius, spacing, struktur shell layout, serta bagian khusus berisi
+  ketidakkonsistenan yang ditemukan.
+- Menulis `docs/ui/coverage.md`: tabel cakupan 12 layar, bukti pemilihan project, lima deviasi
+  (D1-D5), status ekspor per layar, dan identifier Stitch untuk sembilan HTML yang belum diambil.
+
+Verified:
+- `list_screens` pada project itu mengembalikan tepat 12 layar yang judulnya cocok satu per satu
+  dengan 12 layar PRD bagian 9. Tidak ada yang kurang, tidak ada yang berlebih.
+- Blok `tailwind.config` dibandingkan antar tiga layar yang sudah diekspor dan **identik** kecuali
+  urutan kunci, sehingga project memakai satu design system bersama, bukan gaya per layar.
+- Tidak ada layar atau alur payment gateway di seluruh project. Risiko fitur di luar scope yang
+  dikhawatirkan PRD tidak terjadi.
+- Font: Plus Jakarta Sans (400, 500, 600, 700) untuk semua teks, Material Symbols Outlined untuk
+  ikon. `darkMode: "class"` dideklarasikan tetapi tanpa nilai dark, jadi desain memang light-mode
+  saja dan itu cocok dengan PRD bagian 9.
+
+Blocked / issues:
+- **Sembilan ekspor HTML belum tersimpan** (layar 04-12). Penyebabnya biaya, bukan kegagalan:
+  `download_file` mengembalikan HTML sebagai teks biasa, sekitar 25.000 karakter per layar, dan
+  menyimpannya ke disk berarti melewatkan isi itu dua kali melalui sesi. Tiga berkas pertama saja
+  memakan sekitar 130.000 token. Screenshot, yang merupakan sumber kebenaran tampilan, sudah lengkap
+  dua belas, dan HTML bisa diambil lagi dari Stitch MCP kapan pun pada Fase 3. Jadi sembilan sisanya
+  ditunda secara sadar, bukan dilewatkan diam-diam. Identifier tiap berkas dicatat di
+  `coverage.md` bagian 4 supaya bisa dilanjutkan tanpa menelusuri ulang.
+- Konsekuensinya: delapan layar baru ditinjau dari screenshot, belum dari markup. Catatan
+  "belum ditinjau detail" di `coverage.md` menandai mana saja.
+- Upaya pertama menyimpan HTML lewat heredoc bash gagal dengan
+  `unexpected EOF while looking for matching '`, karena markup mengandung kutipan yang mengacaukan
+  parser shell. Diselesaikan dengan memakai tool Write, bukan heredoc.
+
+Decisions:
+- Layar 9 (AI Assistant) dan 10 (Rekomendasi Restock) ternyata **sudah ada** di Stitch. PRD bagian 9
+  dan KICKOFF Fase 1 sama-sama memperkirakan keduanya tidak ada dan perlu dibangun dengan bahasa
+  visual yang sama. Perkiraan itu salah, dan tidak ada layar yang perlu dikarang. Ini menutup bagian
+  utama risiko R7.
+- Lima deviasi dicatat, bukan diselesaikan diam-diam, sesuai CLAUDE.md:
+  D1 dashboard memuat metrik di luar FR-19 (rata-rata per pesanan, total 7 hari, top 5 produk,
+  estimasi biaya restock) sehingga Fase 3 mengerjakan lima item wajib dulu;
+  D2 tidak ada varian tablet di seluruh project padahal NFR-03 dan layar kasir memerlukannya;
+  D3 sidebar memakai hex mentah palet stone dan status stok dipakai dua konvensi berbeda
+  (dashboard dengan `amber-*`/`red-*`, daftar produk dengan `tertiary-*`/`error-*`);
+  D4 isi layar adalah filler desain, termasuk kategori yang berbeda dari PRD bagian 8 dan konsep
+  "Sesi Kasir" yang tidak ada di model data PRD bagian 6, jadi tidak dibangun;
+  D5 badge "Outlet Aktif • v2.4" di layar login dihilangkan daripada memasang titik hijau yang
+  selalu mengaku server hidup.
+- `design-tokens.md` menyebut eksplisit bahwa perbandingan config baru mencakup tiga layar, supaya
+  klaimnya tidak melebihi bukti.
+- Ekstensi berkas gambar diambil dari `mimeType` payload, bukan diasumsikan `.png`. Empat berkas
+  pertama sempat salah bernama `.png` padahal JPEG, lalu diperbaiki.
+
+Next:
+- Tuntaskan sembilan ekspor HTML (layar 04-12) bila pengembang menilai perlu, atau biarkan diambil
+  on demand dari Stitch MCP saat Fase 3 mengerjakan layar yang bersangkutan.
+- Fase 2: backend sesuai PRD bagian 4 (FR-01 sampai FR-19, prioritas M dulu) dan bagian 6, termasuk
+  tiga view read-only dan role database untuk AI, serta skrip seed sintetis.

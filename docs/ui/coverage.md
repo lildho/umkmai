@@ -1,0 +1,145 @@
+# UI Coverage Audit — PRD vs Stitch
+
+Audit date: 2026-11-24.
+Stitch project used: **`projects/17205036599043194338` — "KulinerData UMKM Login Portal"**
+(last updated 2026-11-24 14:29 UTC).
+
+Authority split (CLAUDE.md): **behaviour follows `PRD.md`, appearance follows Stitch.**
+The 12-screen list in PRD section 9 is a coverage checklist, not an instruction to redesign.
+
+## 1. Project selection
+
+Three Stitch projects created the same day could plausibly match this system:
+
+| Project | Title | Updated (UTC) | Decision |
+|---|---|---|---|
+| `17205036599043194338` | KulinerData UMKM Login Portal | 2026-11-24 14:29 | **Selected.** |
+| `4928074270357691619` | UMKM Kuliner POS Dashboard | 2026-11-24 12:42 | Not used — treated as a superseded draft. |
+| `1039073775878598488` | DapurKita Culinary POS SaaS | 2026-11-24 11:08 | Not used — treated as a superseded draft. |
+
+Selection evidence: `list_screens` on `17205036599043194338` returns exactly 12 screens whose
+titles match the 12 screens of PRD section 9 one for one, with no extra and none missing. It is
+also the most recently updated of the three. The developer confirmed this choice before the export
+began, as KICKOFF phase 1 requires.
+
+The two unused projects were **not** inspected screen by screen, so this file does not claim they
+contain nothing useful — only that the selected project already covers the PRD in full.
+
+## 2. Coverage table
+
+Status values: **ada** (present and matches the PRD screen), **kurang** (missing), **berbeda**
+(present but differs from what the PRD expects).
+
+| No | PRD screen (section 9) | Stitch screen | Status | Notes |
+|---|---|---|---|---|
+| 1 | Login | `Login - KulinerData` | ada | Email and password fields, show/hide password toggle, "Masuk" button. Footer note tells cashiers to contact the owner for a password reset, which matches FR-03 (owner resets cashier passwords; no self-service reset). |
+| 2 | Dashboard | `Dashboard - KulinerData` | ada | Carries all five things FR-19 asks for: omzet hari ini, jumlah transaksi, produk terlaris, daftar stok menipis, and a sales chart with a 7-hari / 30-hari toggle. See deviation D1. |
+| 3 | Daftar produk (cari, filter, status stok) | `Daftar Produk - KulinerData` | ada | Search by name or SKU, category filter, stock-status filter, pagination. Covers FR-06 exactly. Table shows SKU, name, category, price, cost, unit, stock, status, actions. |
+| 4 | Form tambah/ubah produk | `Tambah Produk - KulinerData` | ada | Not yet inspected in detail; export pending (see section 4). Screenshot reviewed. |
+| 5 | Manajemen stok (stok masuk, penyesuaian, riwayat mutasi) | `Manajemen Stok - KulinerData` | ada | Not yet inspected in detail; export pending. Screenshot reviewed. |
+| 6 | Kasir / POS | `Kasir / POS - KulinerData` | ada | Not yet inspected in detail; export pending. Screenshot reviewed. See deviation D2 (touch target / tablet). |
+| 7 | Riwayat transaksi dan detail | `Riwayat Transaksi - KulinerData` | ada | Not yet inspected in detail; export pending. Screenshot reviewed. |
+| 8 | Laporan penjualan (filter, grafik, tabel, ekspor) | `Laporan Penjualan - KulinerData` | ada | Not yet inspected in detail; export pending. Screenshot reviewed. Note: CSV export is FR-18, priority **S**, so the export control is built only after all M items work. |
+| 9 | AI Assistant (chat, SQL, tabel/grafik, umpan balik) | `AI Business Assistant - KulinerData` | ada | Present in Stitch, contrary to the PRD's expectation that this screen would be missing. Not yet inspected in detail; export pending. Feedback control (FR-25) is priority **S**. |
+| 10 | Rekomendasi restock | `Rekomendasi Restock - KulinerData` | ada | Present in Stitch, again contrary to the PRD's expectation. Not yet inspected in detail; export pending. |
+| 11 | Manajemen pengguna | `Manajemen Pengguna - KulinerData` | ada | Not yet inspected in detail; export pending. Screenshot reviewed. |
+| 12 | Profil dan ganti password | `Profil & Ganti Password - KulinerData` | ada | Not yet inspected in detail; export pending. Screenshot reviewed. |
+
+**Result: 12 of 12 PRD screens are covered. No screen is missing.**
+
+This closes the main part of risk **R7** ("Stitch design does not cover every screen, or comes from
+the wrong project"). PRD section 9 and KICKOFF phase 1 both anticipated that screens 9 and 10 would
+be absent and would need to be built in the same visual language; that turned out not to be the
+case, and nothing has to be invented.
+
+## 3. Deviations and gaps to handle in phase 3
+
+These are recorded, not silently resolved, per CLAUDE.md.
+
+### D1 — Dashboard shows metrics the PRD does not ask for
+The dashboard adds an average-per-order figure, a 7-day revenue total, an average-per-day figure,
+a highest-day figure, a completed-order count, a "top 5 products" ranked list with contribution
+percentages, and an estimated emergency restock cost (`Rp 680.000`).
+FR-19 requires only omzet hari ini, jumlah transaksi, produk terlaris, stok menipis, and the 7/30-day
+chart. The extras are in the same spirit and derivable from the same data, but they are not
+required. **Decision for phase 3:** build the five required items first; add the extras only if they
+come free from queries already written. Do not let them expand the backend scope.
+
+### D2 — No tablet or mobile variant anywhere
+All 12 screens are `deviceType: DESKTOP`, exported at 1600px or 2560px wide. PRD NFR-03 requires
+responsiveness for laptop and tablet, and PRD section 9 requires the cashier screen to be
+touch-friendly with large buttons and an always-visible cart summary.
+**Gap.** Phase 3 must derive the tablet layout from the existing visual language. The scaffold
+already anticipates this: `frontend/components/ui/button.tsx` carries a `touch` size (`h-14`).
+
+### D3 — Raw stone-palette hex instead of design tokens
+The sidebar and dashboard shell hardcode `#E7E5E4`, `#57534E`, `#78716C`, `#FFF7ED` and `#F5F5F4`
+rather than using the token set, and the dashboard uses Tailwind `amber-*` / `emerald-*` / `red-*`
+utilities for stock status while the product list uses the `tertiary-*` / `error-*` tokens for the
+same meanings. Full detail is in `design-tokens.md` section 6.
+**Decision for phase 3:** map each raw value to its nearest token, and standardise stock status on
+`tertiary` for "menipis" and `error` for "habis".
+
+### D4 — Demo content is design filler, not the PRD's seed data
+The screens show a coffee-shop identity ("Kedai Kopi & Kudapan Nusantara", owner "Budi Santoso",
+`budi@kulinernusantara.id`), a `v2.4` version badge, an "Outlet Utama" status chip and a
+"Sesi Kasir #01" cashier-session line.
+PRD section 8 specifies the seed data instead: ~30 products across 4 categories over 60 days.
+The dashboard and product list also disagree with each other on categories — the dashboard uses
+"Minuman Kopi", "Pastry & Roti" and "Cemilan Gurih", while the product list uses "Makanan",
+"Minuman" and "Camilan". The product list matches PRD section 8.
+**Decision for phase 3:** treat all on-screen text and figures as placeholder. Use the PRD's
+categories. A cashier *session* concept (`Sesi Kasir #01`) is not in the PRD data model
+(section 6) and is **not** built.
+
+### D5 — Login screen shows an "Outlet Aktif • v2.4" status badge
+A server-status indicator is not a PRD requirement and would need a real health signal to be
+honest. **Decision for phase 3:** omit it rather than hardcode a green dot that always claims the
+server is up.
+
+## 4. Export status of `docs/ui/stitch/`
+
+| Screen | Screenshot | HTML |
+|---|---|---|
+| 01 Login | `01-login.png` | `01-login.html` |
+| 02 Dashboard | `02-dashboard.jpg` | `02-dashboard.html` |
+| 03 Daftar Produk | `03-daftar-produk.jpg` | `03-daftar-produk.html` |
+| 04 Tambah Produk | `04-tambah-produk.jpg` | pending |
+| 05 Manajemen Stok | `05-manajemen-stok.jpg` | pending |
+| 06 Kasir / POS | `06-kasir-pos.jpg` | pending |
+| 07 Riwayat Transaksi | `07-riwayat-transaksi.jpg` | pending |
+| 08 Laporan Penjualan | `08-laporan-penjualan.jpg` | pending |
+| 09 AI Assistant | `09-ai-assistant.jpg` | pending |
+| 10 Rekomendasi Restock | `10-rekomendasi-restock.jpg` | pending |
+| 11 Manajemen Pengguna | `11-manajemen-pengguna.jpg` | pending |
+| 12 Profil & Ganti Password | `12-profil.jpg` | pending |
+
+All 12 screenshots are saved. 3 of 12 HTML exports are saved; the other 9 are still only in Stitch.
+The reason is cost, not a failure: the MCP returns each screen's HTML as text, so saving it locally
+means passing roughly 25,000 characters per screen through the session twice. The screenshots are
+the appearance source of truth and the HTML can be pulled from Stitch MCP on demand during phase 3,
+so the remaining nine were deferred rather than silently skipped. See `docs/progress-log.md`.
+
+Per-screen Stitch file identifiers for the pending exports:
+
+| Screen | `htmlCode.name` |
+|---|---|
+| 04 Tambah Produk | `projects/17205036599043194338/files/17046177150199559229` |
+| 05 Manajemen Stok | `projects/17205036599043194338/files/859530002152056416` |
+| 06 Kasir / POS | `projects/17205036599043194338/files/14109774793498732176` |
+| 07 Riwayat Transaksi | `projects/17205036599043194338/files/118533461792922011` |
+| 08 Laporan Penjualan | `projects/17205036599043194338/files/11338484865711435450` |
+| 09 AI Assistant | `projects/17205036599043194338/files/15448675697759968747` |
+| 10 Rekomendasi Restock | `projects/17205036599043194338/files/14969518971727249193` |
+| 11 Manajemen Pengguna | `projects/17205036599043194338/files/5046738521004036525` |
+| 12 Profil & Ganti Password | `projects/17205036599043194338/files/2554627645859761836` |
+
+## 5. Stitch features outside PRD scope
+
+No payment-gateway screen or flow appears anywhere in this Stitch project, so the out-of-scope risk
+the PRD and KICKOFF both called out did not materialise. The payment method stays a label, as PRD
+section 2 requires.
+
+The only out-of-scope items found are the five deviations in section 3 — specifically the extra
+dashboard metrics (D1), the cashier-session concept and the `v2.4` badge (D4), and the server-status
+badge (D5). None is built.
