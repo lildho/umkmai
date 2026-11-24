@@ -236,3 +236,126 @@ Next:
   on demand dari Stitch MCP saat Fase 3 mengerjakan layar yang bersangkutan.
 - Fase 2: backend sesuai PRD bagian 4 (FR-01 sampai FR-19, prioritas M dulu) dan bagian 6, termasuk
   tiga view read-only dan role database untuk AI, serta skrip seed sintetis.
+
+## 2026-11-24 17:14 (Asia/Jakarta)
+
+Planned:
+- Fase 2: backend sesuai PRD bagian 4 (FR-01 sampai FR-19, prioritas M) dan bagian 6, termasuk
+  model dan migrasi, tiga view read-only plus role database untuk AI, auth dan RBAC, endpoint,
+  logika penjualan atomik, skrip seed sintetis, dan tes pytest.
+
+Done:
+- Model SQLAlchemy untuk ketujuh tabel PRD bagian 6, dengan check constraint di level database:
+  `ck_products_stock_non_negative`, batas nilai uang tidak negatif, serta pembatasan nilai untuk
+  `role`, `type`, `status`, dan `payment_method`.
+- Dua migrasi Alembic: `0001_initial_schema` (semua tabel dan indeks) dan `0002_ai_views_and_grants`
+  (view `v_sales_flat`, `v_stock_current`, `v_stock_movements` plus `GRANT SELECT` ke role `umkm_ai`).
+- `db/init/01-ai-role.sh` membuat role login `umkm_ai` tanpa hak tabel apa pun, lalu mencabut hak
+  default Postgres (CREATE pada schema public, hak pada tabel dan sequence, serta default privileges).
+- Auth: hashing Argon2id (`argon2-cffi`), sesi JWT di cookie httpOnly SameSite=lax, dependency
+  `require_owner` di setiap endpoint khusus pemilik. Pengguna yang dinonaktifkan langsung kehilangan
+  sesi pada permintaan berikutnya, tidak menunggu token kedaluwarsa.
+- Service layer berisi seluruh aturan bisnis: katalog, stok, penjualan, laporan, pengguna. Route
+  handler hanya menerjemahkan dan menentukan batas transaksi, sesuai CLAUDE.md.
+- Endpoint lengkap di bawah `/api`: auth, kategori, produk, stok, penjualan, laporan, dashboard,
+  pengguna. Daftar lengkap beserta hak aksesnya dicatat di README.
+- Logika penjualan: satu transaksi database, produk dikunci `SELECT FOR UPDATE` dalam urutan id tetap
+  agar dua transaksi bersamaan tidak deadlock, baris keranjang yang sama digabung sebelum pemeriksaan
+  stok, harga dan harga pokok dibaca dari produk (tidak pernah dari permintaan klien), nomor invoice
+  `INV-YYYYMMDD-0001` diserialkan dengan `pg_advisory_xact_lock`.
+- `db/seed.py`: generator sintetis dengan seed acak tetap (20261124), 30 produk kuliner di 4 kategori,
+  60 hari transaksi dengan akhir pekan lebih ramai dan beberapa produk jauh lebih laris, 5 produk
+  sengaja ditinggalkan pada stok menipis. Header berkas memuat label sintetis yang mencolok.
+- 89 tes pytest di lima berkas: RBAC, stok, penjualan, katalog dan laporan, serta zona waktu.
+
+Verified (hasil nyata, bukan perkiraan):
+- `alembic upgrade head`: kedua migrasi berjalan sampai `0002_ai_views_and_grants`.
+- `pytest -q`: **89 passed, 1 warning in 19.51s**. Satu DeprecationWarning berasal dari Starlette,
+  bukan dari kode proyek.
+- `ruff check .`: **All checks passed!**
+- `python /db/seed.py --reset`: 2 pengguna, 4 kategori, 30 produk, **1903 penjualan (36 dibatalkan),
+  3372 baris penjualan**.
+- Pembatasan role AI diuji langsung dengan `psql` sebagai `umkm_ai`:
+  tiga view terbaca (`v_sales_flat` 3372 baris, `v_stock_current` 30, `v_stock_movements` 3468),
+  sedangkan `users`, `products`, `sales`, `sale_items`, `stock_movements`, `categories`, dan
+  `ai_query_logs` semuanya menjawab `permission denied for table ...`.
+  `UPDATE products` ditolak `permission denied for table products`, `DROP TABLE users` ditolak
+  `must be owner of table users`, dan `CREATE TABLE` ditolak `permission denied for schema public`.
+- RBAC diuji pada aplikasi yang berjalan: kasir mendapat HTTP 403 pada `/api/dashboard` dan
+  `/api/users`, HTTP 200 pada `/api/products`, dan permintaan tanpa sesi mendapat HTTP 401.
+- Penolakan stok diuji langsung: permintaan 99999 unit dijawab
+  `{"detail":"Stok Nasi Ayam Sambal Matah tidak mencukupi. Diminta 99999, tersedia 1219."}`.
+- Dashboard pada data seed: omzet hari ini 1.585.000, 29 transaksi, 5 produk terlaris, 5 item stok
+  menipis, 7 titik grafik 7 hari dan 30 titik grafik 30 hari.
+- Laporan 30 hari: omzet 54.503.000, 883 transaksi, laba kotor 29.455.300, 30 baris produk,
+  4 baris kategori.
+
+Blocked / issues:
+- Tiga bug nyata ditemukan dan diperbaiki selama pengujian, bukan ditemukan belakangan:
+  1. Query agregat laporan memilih kolom produk lebih dulu, sehingga SQLAlchemy menyimpulkan
+     `FROM products` dan `sales` tidak pernah masuk klausa FROM. Galatnya
+     `missing FROM-clause entry for table "sales"`. Diperbaiki dengan `select_from(Sale)` eksplisit
+     pada tiga query.
+  2. `db/init/01-ai-role.sh` memakai `:"POSTGRES_DB"` sebagai variabel psql padahal itu variabel
+     shell, sehingga gagal dengan `syntax error at or near ":"`. Skrip juga memakai shebang bash dan
+     `set -o pipefail`, padahal image `postgres:16-alpine` tidak punya bash. Ditulis ulang untuk
+     POSIX `sh` dan `POSTGRES_DB` diteruskan sebagai variabel psql `dbname`.
+  3. `db/seed.py` mengasumsikan paket aplikasi ada di direktori `backend/` di sebelahnya. Di dalam
+     kontainer paket itu ada di `/app`, sehingga gagal dengan `ModuleNotFoundError`. Diperbaiki
+     dengan mencari direktori yang benar-benar memuat paketnya.
+- Satu masalah kebenaran ditemukan saat verifikasi dan diperbaiki: rentang laporan default berakhir
+  2026-11-24 padahal tanggal Jakarta sudah berbeda. Penyebabnya kontainer berjalan di UTC sementara
+  usaha berjalan di `Asia/Jakarta`, selisih 7 jam, sehingga penjualan pukul 21.00 WIB akan terhitung
+  pada hari berikutnya dan "omzet hari ini" pada FR-19 akan salah setiap malam. Ditambahkan
+  `app/core/timezones.py`, setting `BUSINESS_TIMEZONE`, dan pengelompokan laporan memakai
+  `timezone(zone, created_at)::date`. Ditambah berkas tes `tests/test_timezone.py` yang menguji
+  batas tengah malam Jakarta.
+- Role `umkm_ai` tidak terbentuk otomatis pada volume database yang sudah ada, karena
+  `docker-entrypoint-initdb.d` hanya berjalan pada direktori data kosong. Role dibuat dengan
+  menjalankan skrip itu secara manual, lalu migrasi `0002` dijalankan ulang agar `GRANT` tereksekusi
+  dengan role sudah ada. Jalur otomatis dari volume kosong belum diverifikasi pada mesin ini.
+- Dua tes awalnya gagal karena memakai `date.today()` (UTC) sementara penjualan yang dibuatnya jatuh
+  pada hari Jakarta. Tes diperbaiki memakai `today_local()`. Kegagalan itu justru bukti perbaikan
+  zona waktu bekerja.
+- Email uji semula memakai domain `@test.local`. `email-validator` menolaknya sebagai
+  special-use atau reserved name, sehingga login menjawab 422. Diganti `@example.com`, yang memang
+  dicadangkan untuk dokumentasi dan pengujian. Ini masalah fixture, bukan bug aplikasi.
+- View belum diuji otomatis. Fixture tes memakai `Base.metadata.create_all`, yang membuat tabel tetapi
+  bukan view, sehingga ketiga view hanya diverifikasi manual lewat `psql`. Pengujian otomatisnya
+  masuk Fase 4, bersama validator SQL.
+- FR-18 (ekspor CSV) dan FR-25 (umpan balik AI) belum dikerjakan karena prioritas **S**, sesuai
+  CLAUDE.md yang melarang mengerjakan S sebelum semua M jalan. FR-16 (void) prioritas S tetapi
+  dikerjakan karena logika pengembalian stoknya menyatu dengan transaksi penjualan.
+
+Decisions:
+- Uang disimpan sebagai Rupiah bulat pada kolom integer, bukan numeric atau float. Nominal Rupiah
+  pada domain ini selalu bulat, sehingga integer menghilangkan galat pembulatan sekaligus
+  menghindari desimal yang tidak berarti.
+- Argon2id dipilih untuk hashing password, bukan bcrypt, karena `argon2-cffi` punya API langsung
+  tanpa masalah kompatibilitas versi yang sering muncul pada kombinasi passlib dan bcrypt.
+- Produk baru selalu mulai dari stok 0. Stok hanya masuk lewat endpoint stok, sehingga setiap unit
+  yang ada punya baris mutasi yang menjelaskannya (FR-10).
+- Penyesuaian stok menyimpan selisih bertanda, bukan hasil hitung. Dengan begitu riwayat menunjukkan
+  apakah opname menemukan lebih banyak atau lebih sedikit dari catatan sistem.
+- Kasir yang meminta detail transaksi milik orang lain mendapat 404, bukan 403. Jawaban 403 akan
+  mengonfirmasi bahwa invoice itu ada dan milik kasir lain.
+- Login menjawab satu pesan yang sama untuk email tidak dikenal, password salah, dan akun nonaktif.
+  Hash tetap diverifikasi walau email tidak ada, supaya waktu responsnya tidak membocorkan
+  email mana yang terdaftar.
+- Pemilik tidak bisa menonaktifkan akunnya sendiri, karena itu jalan untuk mengunci semua pemilik
+  keluar dari sistem.
+- Penjualan yang dibatalkan dikeluarkan dari seluruh angka laporan. Transaksi yang dibatalkan bukan
+  omzet, dan stoknya sudah dikembalikan.
+- Tes memakai PostgreSQL sungguhan pada database `umkm_test`, bukan SQLite. Aturan yang diuji
+  bergantung pada perilaku Postgres (row lock, advisory lock, check constraint), sehingga SQLite akan
+  meloloskan tes yang database sungguhan tolak.
+- Aturan ruff B008 dimatikan dengan alasan tertulis di `pyproject.toml`. Dependency injection FastAPI
+  memang memanggil fungsi di argumen default, sehingga aturan itu akan menandai setiap route.
+- `db/` dipasang ke kontainer backend sebagai `/db:ro` supaya skrip seed bisa mengimpor aplikasi.
+
+Next:
+- Fase 3: frontend dari desain Stitch untuk layar 1 sampai 8, 11, dan 12. Layar 9 dan 10 menunggu
+  Fase 4. Pakai design tokens di `docs/ui/design-tokens.md` dan tangani lima deviasi di
+  `docs/ui/coverage.md`, terutama tidak adanya varian tablet.
+- Jika memungkinkan, jalankan `docker compose down -v` lalu `docker compose up --build` sekali untuk
+  membuktikan role `umkm_ai` terbentuk otomatis dari volume kosong.

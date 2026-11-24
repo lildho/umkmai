@@ -16,8 +16,8 @@ Fase 0 (scaffold) selesai. Fase berikutnya mengikuti urutan di [KICKOFF.md](KICK
 | Fase | Isi | Status |
 |---|---|---|
 | 0 | Scaffold repo, Docker Compose | Selesai |
-| 1 | Ambil desain Stitch, audit cakupan 12 layar | Belum |
-| 2 | Backend: model, migrasi, seed, auth/RBAC, endpoint, tes | Belum |
+| 1 | Ambil desain Stitch, audit cakupan 12 layar | Selesai (9 ekspor HTML ditunda, lihat `docs/ui/coverage.md`) |
+| 2 | Backend: model, migrasi, seed, auth/RBAC, endpoint, tes | Selesai |
 | 3 | Frontend dari desain Stitch | Belum |
 | 4 | AI Business Assistant dan evaluasi | Belum |
 | 5 | QA, polish, bukti laporan | Belum |
@@ -54,7 +54,22 @@ Prasyarat: Docker dan Docker Compose, serta Docker daemon yang sudah berjalan.
    docker compose up --build
    ```
 
-3. Buka alamat berikut:
+3. Terapkan migrasi database, lalu isi data contoh:
+
+   ```bash
+   docker compose exec backend alembic upgrade head
+   docker compose exec backend python /db/seed.py --reset
+   ```
+
+   Migrasi `0002` membuat tiga view read-only untuk AI dan memberi hak `SELECT`
+   pada ketiganya ke role `umkm_ai`. Role itu sendiri dibuat oleh
+   `db/init/01-ai-role.sh` saat Postgres menginisialisasi direktori data kosong,
+   memakai `AI_DB_PASSWORD` dari `.env`.
+
+   `seed.py --reset` menghapus data yang ada lebih dulu. Tanpa `--reset`, skrip
+   menolak berjalan pada database yang sudah berisi data.
+
+4. Buka alamat berikut:
 
    | Layanan | Alamat |
    |---|---|
@@ -65,7 +80,7 @@ Prasyarat: Docker dan Docker Compose, serta Docker daemon yang sudah berjalan.
 
    Endpoint `/health` membalas `{"status":"ok", ...}` beserta status koneksi database.
 
-4. Menghentikan layanan:
+5. Menghentikan layanan:
 
    ```bash
    docker compose down
@@ -76,12 +91,72 @@ Prasyarat: Docker dan Docker Compose, serta Docker daemon yang sudah berjalan.
 ## Menjalankan Tes
 
 ```bash
-docker compose exec backend pytest -v
+docker compose exec backend pytest -q
+```
+
+Tes memakai PostgreSQL sungguhan pada database terpisah (`umkm_test`), yang
+dibuat otomatis oleh fixture. Alasannya: aturan yang diuji bergantung pada
+perilaku Postgres, yaitu row lock `SELECT FOR UPDATE`, `pg_advisory_xact_lock`,
+dan check constraint. SQLite akan meloloskan tes yang database sungguhan tolak.
+
+Lint:
+
+```bash
+docker compose exec backend ruff check .
 ```
 
 ## Akun Demo
 
-Belum tersedia. Akun demo dibuat oleh skrip seed pada fase 2 dan akan dicatat di bagian ini.
+Dibuat oleh `db/seed.py`. Password ini sengaja ditulis di sini: keduanya hanya
+berlaku pada database sintetis untuk pengembangan dan demo, bukan pada sistem nyata.
+
+| Peran | Email | Password |
+|---|---|---|
+| Pemilik | `pemilik@kuliner.id` | `pemilik12345` |
+| Kasir | `kasir@kuliner.id` | `kasir12345` |
+
+Hak akses mengikuti PRD bagian 3. Kasir hanya bisa membuka halaman kasir, melihat
+produk dan stok (hanya baca), serta riwayat transaksi miliknya sendiri. Kasir
+tidak bisa membuka dashboard, laporan, manajemen pengguna, void transaksi,
+maupun AI Assistant. Pembatasan ini diberlakukan di server pada setiap endpoint.
+
+## Endpoint API
+
+Semua endpoint aplikasi berada di bawah `/api`. Dokumentasi interaktif ada di
+<http://localhost:8000/docs>.
+
+| Kelompok | Endpoint | Akses |
+|---|---|---|
+| Autentikasi | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `POST /api/auth/change-password` | Semua |
+| Kategori | `GET /api/categories` | Semua |
+| Kategori | `POST`, `PUT`, `DELETE /api/categories` | Pemilik |
+| Produk | `GET /api/products`, `GET /api/products/{id}` | Semua |
+| Produk | `POST /api/products`, `PUT /api/products/{id}` | Pemilik |
+| Stok | `GET /api/stock/movements` | Semua |
+| Stok | `POST /api/stock/in`, `POST /api/stock/adjust` | Pemilik |
+| Penjualan | `POST /api/sales`, `GET /api/sales`, `GET /api/sales/{id}` | Semua (kasir hanya miliknya) |
+| Penjualan | `POST /api/sales/{id}/void` | Pemilik |
+| Laporan | `GET /api/reports/sales`, `GET /api/dashboard` | Pemilik |
+| Pengguna | `GET`, `POST /api/users`, `PUT /api/users/{id}`, `POST /api/users/{id}/reset-password` | Pemilik |
+
+## Catatan Teknis
+
+- **Uang** disimpan sebagai Rupiah bulat pada kolom integer. Nominal Rupiah pada
+  domain ini selalu bulat, sehingga integer menghindari galat pembulatan.
+- **Zona waktu.** Timestamp disimpan dalam UTC, tetapi "hari ini" pada dashboard
+  dan laporan dihitung menurut hari kalender `Asia/Jakarta` (atur lewat
+  `BUSINESS_TIMEZONE`). Tanpa ini, penjualan pukul 21.00 WIB akan terhitung pada
+  hari berikutnya.
+- **Stok tidak pernah negatif.** Dijaga dua lapis: pemeriksaan di service layer
+  dan check constraint `ck_products_stock_non_negative` di database.
+- **Penjualan bersifat atomik.** Penyimpanan transaksi dan pengurangan stok
+  berjalan dalam satu transaksi database. Baris produk dikunci dengan
+  `SELECT FOR UPDATE` dalam urutan id yang tetap, supaya dua transaksi bersamaan
+  tidak saling deadlock dan tidak membaca stok yang sama.
+- **Nomor invoice** berformat `INV-YYYYMMDD-0001`, diserialkan dengan
+  `pg_advisory_xact_lock` agar dua transaksi bersamaan tidak mendapat nomor sama.
+- **Harga tidak pernah diambil dari permintaan klien.** Harga dan harga pokok
+  dibaca dari produk di dalam transaksi yang sama.
 
 ## Struktur Direktori
 

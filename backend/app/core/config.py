@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     secret_key: str = "change-me-in-env"
     access_token_expire_minutes: int = 720
 
+    # Business timezone. Timestamps are stored as UTC, but "today" on the
+    # dashboard and in reports has to mean today for the shop, not today in UTC.
+    # Without this a sale at 21.00 Jakarta would be counted on the next day.
+    business_timezone: str = "Asia/Jakarta"
+
     # CORS
     frontend_origin: str = "http://localhost:3000"
 

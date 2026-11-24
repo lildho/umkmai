@@ -5,6 +5,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-umkm}
       POSTGRES_USER: ${POSTGRES_USER:-umkm}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-umkm}
+      # Consumed by db/init/01-ai-role.sh to create the read-only AI role.
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:-}
     ports:
       - "5432:5432"
     volumes:
@@ -32,6 +34,9 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      # The seed generator lives in db/ but imports the application from
+      # backend/, so it has to run inside this container.
+      - ./db:/db:ro
     depends_on:
       db:
         condition: service_healthy
