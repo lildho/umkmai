@@ -4,7 +4,7 @@ Daftar risiko proyek. Risiko awal R1-R7 berasal dari PRD.md bagian 12.
 Status yang dipakai: **open** (masih mungkin terjadi), **mitigated** (sudah ditangani),
 **occurred** (sudah terjadi).
 
-Terakhir diperbarui: 2026-11-24.
+Terakhir diperbarui: 2026-11-24 15:16 (Asia/Jakarta).
 
 | ID | Risiko | Dampak | Mitigasi | Status | Catatan |
 |---|---|---|---|---|---|
@@ -15,4 +15,5 @@ Terakhir diperbarui: 2026-11-24.
 | R5 | AI menghasilkan SQL berbahaya | Kebocoran atau perubahan data | Tiga lapis: klasifikasi intent, validator sqlglot, role database read-only | open | Belum diimplementasikan (fase 2 untuk role, fase 4 untuk validator). |
 | R6 | Data seed tidak realistis | Jawaban AI terlihat janggal | Generator berpola dengan seed acak tetap, label sintetis, review manual | open | Generator dibuat di fase 2. |
 | R7 | Desain Stitch tidak mencakup semua layar, atau berasal dari project yang salah | Frontend tidak sesuai kebutuhan atau banyak rework | Fase 1 memverifikasi project Stitch dan menulis docs/ui/coverage.md. Layar yang kurang dibangun dengan bahasa visual yang sama dan dicatat sebagai gap | open | Fase 1 belum dijalankan pada repo ini. |
-| R8 | Docker daemon tidak berjalan di mesin pengembang | Verifikasi `docker compose up` tertunda, bukti NFR-05 belum ada | Jalankan Docker Desktop sebelum verifikasi; catat hasil verifikasi apa adanya di progress log | open | Terjadi saat fase 0: daemon mati, lihat catatan verifikasi di progress-log.md. |
+| R8 | Docker daemon tidak berjalan di mesin pengembang | Verifikasi `docker compose up` tertunda, bukti NFR-05 belum ada | Jalankan Docker Desktop sebelum verifikasi; catat hasil verifikasi apa adanya di progress log | mitigated | Terjadi saat fase 0: daemon mati dengan galat `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`. Setelah Docker Desktop dijalankan, seluruh verifikasi fase 0 lulus. |
+| R9 | Volume database sisa percobaan lama memakai password berbeda dari `.env`, sehingga Postgres mengabaikan `POSTGRES_PASSWORD` saat kontainer dibuat ulang | Backend gagal konek (`FATAL: password authentication failed`), dan verifikasi NFR-05 bisa terlihat lulus padahal jalur klona bersih belum diuji | Verifikasi NFR-05 selalu dari volume kosong (`docker compose down -v` lalu `docker compose up --build`), bukan dari volume yang sudah ada | mitigated | Terjadi 2026-11-24 saat fase 0. Diverifikasi ulang pada 15:16 dari volume kosong: `/health` membalas `"database":"ok"` tanpa `ALTER USER`, dan log backend bersih dari galat autentikasi. |

@@ -77,3 +77,38 @@ Next:
   ini, sehingga konfigurasi Stitch MCP perlu disiapkan lagi sebelum Fase 1 dijalankan.
 - Jika memungkinkan, jalankan `docker compose down -v` lalu `docker compose up --build` sekali untuk
   membuktikan jalur inisialisasi dari klona bersih (NFR-05).
+
+## 2026-11-24 15:16 (Asia/Jakarta)
+
+Planned:
+- Menutup satu celah verifikasi yang tertinggal dari entri sebelumnya: membuktikan jalur
+  inisialisasi database dari klona bersih (volume baru) agar bukti NFR-05 lengkap.
+
+Done:
+- `docker compose down -v` dijalankan. Volume `project_mppl_db_data` terhapus, dikonfirmasi dengan
+  `docker volume ls --filter name=project_mppl` yang mengembalikan daftar kosong.
+- `docker compose up --build -d` dijalankan dari keadaan tanpa volume, sehingga Postgres melakukan
+  inisialisasi baru memakai `POSTGRES_PASSWORD` dari `.env`.
+
+Verified:
+- Ketiga kontainer berjalan, `db` berstatus healthy (`Up 42 seconds (healthy)`).
+- `curl http://localhost:8000/health` membalas
+  `{"status":"ok","app":"UMKM Kuliner API","env":"development","database":"ok"}`
+  **tanpa** perlu `ALTER USER`, berbeda dengan sesi sebelumnya.
+- Log backend tidak memuat `password authentication failed` sama sekali (hasil `grep -c`: 0).
+- `curl http://localhost:3000` membalas HTTP 200.
+- `docker compose exec backend pytest -v`: **2 passed, 1 warning in 0.25s**.
+
+Blocked / issues:
+- Tidak ada. Masalah password dari volume sisa percobaan lama sudah hilang bersama volume itu.
+
+Decisions:
+- Verifikasi NFR-05 memakai jalur yang sama dengan pengguna baru, yaitu volume kosong lalu
+  `docker compose up --build`, bukan sekadar menyesuaikan password pada volume yang sudah ada.
+  Alasannya: yang perlu dibuktikan adalah klona bersih bisa jalan, bukan hanya mesin ini bisa jalan.
+
+Next:
+- Fase 1: ambil desain dari Stitch MCP, verifikasi project yang benar (inventaris dan penjualan UMKM
+  kuliner), simpan layar ke `docs/ui/stitch/`, tulis `docs/ui/coverage.md` terhadap 12 layar di PRD
+  bagian 9, dan ekstrak design tokens ke `docs/ui/design-tokens.md`.
+- `.mcp.json` masih belum ada di working tree, jadi konfigurasi Stitch MCP perlu disiapkan lebih dulu.

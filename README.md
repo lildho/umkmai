@@ -34,6 +34,10 @@ Fase 0 (scaffold) selesai. Fase berikutnya mengikuti urutan di [KICKOFF.md](KICK
 
 Prasyarat: Docker dan Docker Compose, serta Docker daemon yang sudah berjalan.
 
+> Jika volume database dari percobaan sebelumnya masih ada, Postgres mengabaikan
+> `POSTGRES_PASSWORD` yang baru dan koneksi akan gagal dengan
+> `password authentication failed`. Mulai dari keadaan bersih dengan `docker compose down -v`.
+
 1. Salin berkas contoh variabel lingkungan, lalu isi nilainya:
 
    ```bash
