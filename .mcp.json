@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "figcraft": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\ArtCraft\\FigCraft\\figcraft-cli.exe",
+      "args": [
+        "mcp",
+        "--automation-write-root",
+        "C:\\Users\\ridhog\\Documents\\project_mppl"
+      ],
+      "env": {}
+    }
+  }
+}

@@ -53,3 +53,41 @@ Decisions:
 
 Next: Fase 1 — UI/UX (user flow per peran, design tokens, wireframe dan mockup hi-fi 12 layar,
 screenshot ke `docs/ui/`).
+
+## 2026-11-24 07:53 (Asia/Jakarta)
+Planned: Menyiapkan tool desain untuk Fase 1 (UI/UX). Permintaan: memakai FigCraft lewat MCP,
+bukan Figma.
+
+Done:
+- Memverifikasi FigCraft terpasang: `figcraft-cli.exe` versi 0.18.1 di
+  `C:\Program Files\ArtCraft\FigCraft\`. Tidak ada di PATH (sudah dicek di PATH Git Bash,
+  PowerShell, npm global, `%APPDATA%\npm`, `~/.cargo/bin`, `~/scoop/shims`).
+- Memperbaiki `.mcp.json` di root proyek: `command` memakai path absolut ke exe, dan argumen
+  `mcp --automation-write-root <root proyek>` sehingga akses berkas server dikurung hanya ke
+  folder proyek ini.
+- Menguji server lewat handshake JSON-RPC di stdio: server naik dalam mode headless, melaporkan
+  `file access confined to {"read":[...project_mppl],"write":[...project_mppl]}`, dan `tools/list`
+  mengembalikan 19 tool: list_commands, run_command, batch, create_node, set_properties,
+  inspect_document, get_node, select, export, screenshot, open_file, save_file, undo, redo,
+  pointer, key, type_text, inspect_ui, wait_for_changes.
+
+Blocked / issues:
+- Config awal tidak bisa jalan karena dua sebab: `command` memakai nama `figcraft-cli` yang tidak
+  ada di PATH, dan argumen `--attach` dipakai tanpa PORT. Menurut `figcraft-cli mcp --help`,
+  `--attach <PORT>` menyambung ke aplikasi yang dijalankan dengan `figcraft --control PORT`, dan
+  mode attach menolak opsi `--automation-*-root`.
+- Tool `figcraft` belum tersedia pada sesi ini karena `.mcp.json` bercakupan proyek dibaca saat
+  sesi dimulai. Perlu sesi baru di folder ini, dengan persetujuan server saat diminta.
+
+Decisions:
+- Memakai mode headless (`mcp` tanpa `--attach`), bukan mode attach, karena hanya mode headless
+  yang menerima `--automation-write-root`. Dengan begitu server hanya bisa menulis di dalam folder
+  proyek, dan tidak perlu menjaga aplikasi FigCraft tetap terbuka pada port kontrol.
+- FigCraft dipakai sebagai pengganti Figma untuk Fase 1. KICKOFF.md menyebut Figma MCP, tetapi
+  jalurnya setara: bangun 12 layar, lalu ekspor screenshot ke `docs/ui/`. Berkas desain native
+  FigCraft (`.figcraft`) disimpan di `docs/ui/` sebagai sumber, bukan tautan Figma.
+- Jalur cadangan bila MCP tetap gagal: `figcraft-cli run <script.json> --out <file>` menjalankan
+  skrip command secara headless dari shell, hasilnya sama tanpa tool MCP native.
+
+Next: Restart sesi agar server `figcraft` termuat, lalu Fase 1 — user flow per peran, design
+tokens, wireframe dan mockup hi-fi 12 layar, screenshot ke `docs/ui/`.
