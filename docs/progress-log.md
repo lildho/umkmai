@@ -112,3 +112,54 @@ Next:
   kuliner), simpan layar ke `docs/ui/stitch/`, tulis `docs/ui/coverage.md` terhadap 12 layar di PRD
   bagian 9, dan ekstrak design tokens ke `docs/ui/design-tokens.md`.
 - `.mcp.json` masih belum ada di working tree, jadi konfigurasi Stitch MCP perlu disiapkan lebih dulu.
+
+## 2026-11-24 15:41 (Asia/Jakarta)
+
+Planned:
+- Menyiapkan konfigurasi Stitch MCP supaya Fase 1 bisa dijalankan, sesuai catatan "Next" di entri
+  sebelumnya.
+
+Done:
+- Memeriksa `.mcp.json` yang ada di commit `4394ce8`. Isinya **bukan** Stitch, melainkan server
+  FigCraft (`figcraft-cli.exe`). FigCraft adalah tool desain yang sudah ditinggalkan, karena PRD v0.2
+  memindahkan sumber desain ke Google Stitch. Jadi berkas itu tidak dipulihkan: memulihkannya hanya
+  menghidupkan kembali konfigurasi yang sudah mati. Berkas itu juga tidak memuat kredensial apa pun,
+  jadi tidak ada kebocoran rahasia di riwayat git.
+- Memeriksa konfigurasi MCP di tingkat pengguna (`~/.claude.json`, `~/.claude/settings.json`,
+  `~/.claude/settings.local.json`). Stitch tidak terdaftar di salah satu pun, sementara tool
+  `mcp__stitch__*` tetap aktif di sesi ini. Kesimpulan: Stitch MCP disediakan oleh connector aplikasi
+  Claude desktop, bukan oleh berkas konfigurasi di repo. Tidak ada yang perlu dibuat atau di-commit.
+- Memverifikasi Stitch MCP benar-benar menjawab: `list_projects` mengembalikan 21 project.
+
+Verified:
+- Tiga project berpotensi cocok dengan sistem ini, ketiganya dibuat hari ini:
+  `projects/17205036599043194338` "KulinerData UMKM Login Portal" (diperbarui 14:29),
+  `projects/4928074270357691619` "UMKM Kuliner POS Dashboard" (12:42), dan
+  `projects/1039073775878598488` "DapurKita Culinary POS SaaS" (11:08).
+- `list_screens` pada `projects/17205036599043194338` mengembalikan **12 layar** yang judulnya cocok
+  satu per satu dengan 12 layar di PRD bagian 9: Login, Dashboard, Daftar Produk, Tambah Produk,
+  Manajemen Stok, Kasir / POS, Riwayat Transaksi, Laporan Penjualan, AI Business Assistant,
+  Rekomendasi Restock, Manajemen Pengguna, serta Profil & Ganti Password.
+- Setiap layar menyediakan `htmlCode` dan `screenshot` dengan `downloadUrl`, sehingga Fase 1 bisa
+  mengunduh gambar dan HTML sebagai acuan tampilan.
+- Seluruh layar bertipe DESKTOP pada 2560 px. Belum ada varian tablet, padahal PRD NFR-03 meminta
+  responsif untuk laptop dan tablet dan layar kasir ditargetkan untuk tablet. Ini perlu dicatat di
+  `docs/ui/coverage.md` pada Fase 1.
+
+Blocked / issues:
+- Tidak ada yang memblokir. Satu hal yang masih perlu keputusan pengembang: menetapkan
+  `projects/17205036599043194338` sebagai satu-satunya sumber kebenaran tampilan, dan memperlakukan
+  dua project lain hari itu sebagai draf yang sudah digantikan. Bukti cocok 12/12 sangat kuat, tetapi
+  KICKOFF Fase 1 melarang menebak project, jadi penetapannya dikonfirmasi dulu.
+
+Decisions:
+- `.mcp.json` FigCraft tidak dipulihkan. Catatan "Next" di entri sebelumnya yang menyebut berkas itu
+  perlu disiapkan lagi ternyata salah sasaran, karena berkas itu memang untuk tool yang sudah
+  ditinggalkan, bukan untuk Stitch.
+- Tidak membuat `.mcp.json` berisi Stitch secara manual. Stitch di sesi ini bukan server stdio,
+  sehingga menuliskan perintah yang ditebak-tebak justru akan merusak konfigurasi yang sudah jalan.
+
+Next:
+- Fase 1: setelah project ditetapkan, unduh 12 layar (gambar dan HTML) ke `docs/ui/stitch/`,
+  tulis `docs/ui/coverage.md` terhadap PRD bagian 9 termasuk catatan tidak adanya varian tablet,
+  lalu ekstrak design tokens ke `docs/ui/design-tokens.md`.
