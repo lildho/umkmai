@@ -2,7 +2,7 @@
 
 Catatan kerja per sesi. Waktu memakai zona Asia/Jakarta dan diambil dari jam sistem.
 
-## 2026-11-24 14:53 (Asia/Jakarta)
+## 2026-11-24 21:53 (Asia/Jakarta)
 
 Planned:
 - Mengerjakan ulang Fase 0 dari awal sesuai KICKOFF.md: scaffold backend FastAPI, frontend Next.js,
@@ -78,7 +78,7 @@ Next:
 - Jika memungkinkan, jalankan `docker compose down -v` lalu `docker compose up --build` sekali untuk
   membuktikan jalur inisialisasi dari klona bersih (NFR-05).
 
-## 2026-11-24 15:16 (Asia/Jakarta)
+## 2026-11-24 22:16 (Asia/Jakarta)
 
 Planned:
 - Menutup satu celah verifikasi yang tertinggal dari entri sebelumnya: membuktikan jalur
@@ -113,7 +113,7 @@ Next:
   bagian 9, dan ekstrak design tokens ke `docs/ui/design-tokens.md`.
 - `.mcp.json` masih belum ada di working tree, jadi konfigurasi Stitch MCP perlu disiapkan lebih dulu.
 
-## 2026-11-24 15:41 (Asia/Jakarta)
+## 2026-11-24 22:41 (Asia/Jakarta)
 
 Planned:
 - Menyiapkan konfigurasi Stitch MCP supaya Fase 1 bisa dijalankan, sesuai catatan "Next" di entri
@@ -164,7 +164,7 @@ Next:
   tulis `docs/ui/coverage.md` terhadap PRD bagian 9 termasuk catatan tidak adanya varian tablet,
   lalu ekstrak design tokens ke `docs/ui/design-tokens.md`.
 
-## 2026-11-24 16:06 (Asia/Jakarta)
+## 2026-11-24 23:06 (Asia/Jakarta)
 
 Planned:
 - Menjalankan Fase 1: ambil desain dari Stitch project yang sudah ditetapkan, simpan ke
@@ -237,7 +237,7 @@ Next:
 - Fase 2: backend sesuai PRD bagian 4 (FR-01 sampai FR-19, prioritas M dulu) dan bagian 6, termasuk
   tiga view read-only dan role database untuk AI, serta skrip seed sintetis.
 
-## 2026-11-24 17:14 (Asia/Jakarta)
+## 2026-11-25 00:14 (Asia/Jakarta)
 
 Planned:
 - Fase 2: backend sesuai PRD bagian 4 (FR-01 sampai FR-19, prioritas M) dan bagian 6, termasuk
@@ -358,4 +358,106 @@ Next:
   Fase 4. Pakai design tokens di `docs/ui/design-tokens.md` dan tangani lima deviasi di
   `docs/ui/coverage.md`, terutama tidak adanya varian tablet.
 - Jika memungkinkan, jalankan `docker compose down -v` lalu `docker compose up --build` sekali untuk
+  membuktikan role `umkm_ai` terbentuk otomatis dari volume kosong.
+
+## 2026-11-25 00:53 (Asia/Jakarta)
+
+Planned:
+- Fase 3: frontend dari desain Stitch untuk layar 1 sampai 8, 11, dan 12. Layar 9 dan 10 menunggu
+  Fase 4.
+
+Done:
+- Design tokens Stitch diterapkan ke `frontend/app/globals.css` dan `frontend/tailwind.config.ts`:
+  palet Material 3 terracotta sebagai CSS variable, 13 peran tipografi, radius, spacing, dan
+  token status (success, warning) untuk status stok.
+- Lapisan dasar: `lib/types.ts` (cermin skema respons backend), `lib/api.ts` (klien dengan
+  `credentials: "include"` dan `ApiError` yang membawa status HTTP), `lib/format.ts` (Rupiah,
+  tanggal Indonesia, helper tanggal ISO), `components/auth-provider.tsx` (konteks sesi).
+- Shell aplikasi `components/app-shell.tsx`: sidebar tetap 240px dengan urutan menu persis seperti
+  Stitch, header tetap dengan judul dan badge peran, serta tab bar horizontal di bawah `lg` karena
+  desain tidak menyediakan varian sempit.
+- Sepuluh layar dibangun: Login, Dashboard, Daftar Produk, Form Produk (tambah dan ubah),
+  Manajemen Stok, Kasir/POS, Riwayat Transaksi, Detail Transaksi, Laporan Penjualan, Manajemen
+  Pengguna, dan Profil. Seluruh teks antarmuka berbahasa Indonesia dengan format Rupiah
+  `Rp 12.500` dan tanggal Indonesia.
+- Grafik dashboard digambar sebagai SVG inline yang meniru grafik di ekspor Stitch, bukan memakai
+  pustaka grafik, supaya tampilannya sama persis tanpa menambah dependensi. Hari tanpa penjualan
+  diisi nol, sebab backend hanya mengembalikan hari yang ada transaksinya dan garis akan melompat
+  kalau hari kosong dihilangkan.
+- Menu dibatasi per peran di sisi klien, tetapi otorisasi sebenarnya tetap di server. Layar 9 dan
+  10 ditampilkan nonaktif di menu dengan keterangan menunggu fase berikutnya.
+
+Verified (hasil nyata):
+- `npx next build`: sukses, **14 rute** ter-generate.
+- `npx next lint`: **No ESLint warnings or errors**.
+- `pytest -q` setelah perbaikan backend: **90 passed, 1 warning in 21.80s**.
+- Ditelusuri langsung di browser pada data seed:
+  login pemilik berhasil dan mendarat di dashboard (omzet, transaksi, stok menipis, grafik terisi);
+  halaman kasir menampilkan 30 produk dengan badge stok, status menipis berwarna amber, dan produk
+  stok nol bertanda "Habis" dengan tombol tambah nonaktif;
+  satu transaksi disimpan lewat UI, keranjang kosong kembali dan daftar produk dimuat ulang;
+  Riwayat Transaksi menampilkan transaksi beserta status dan ringkasan omzet periode;
+  Laporan Penjualan menampilkan omzet Rp 51.346.000, 880 transaksi, laba kotor Rp 27.835.900,
+  2.157 item dari 30 produk;
+  Manajemen Pengguna menampilkan dua akun, dan akun sendiri tidak punya tombol nonaktifkan;
+  logout berfungsi dan kembali ke halaman login.
+- Login kasir mendarat di halaman kasir, bukan dashboard. Sidebar kasir hanya memuat Kasir/POS,
+  Produk, Manajemen Stok, dan Riwayat Transaksi. Dashboard, Laporan, AI Assistant, Rekomendasi
+  Restock, dan Manajemen Pengguna tidak muncul.
+
+Blocked / issues:
+- `next/font/google` menggagalkan build dengan `TypeError: Cannot read properties of null (reading
+  '1')`, karena ia mengunduh font saat build sementara kontainer tidak punya rute ke
+  fonts.googleapis.com. Diganti dengan tag `<link>` di root layout, sama seperti ekspor Stitch,
+  sehingga font dimuat di browser dan jatuh ke system sans bila gagal.
+- Keranjang kasir menutupi grid produk pada lebar di bawah dua kolom, karena `sticky` dipasang di
+  semua lebar. Diperbaiki: `sticky` hanya di `xl` ke atas, dan di bawah itu keranjang mengalir
+  normal sambil sebuah bar ringkasan tetap menampilkan total dan tombol simpan. Ini sekaligus
+  memenuhi PRD bagian 9 yang meminta ringkasan keranjang selalu terlihat.
+- **Bug nyata ditemukan lewat pengujian manual**: nomor invoice memakai hari UTC
+  (`datetime.now(UTC).date()`), sementara seluruh tampilan memakai hari Jakarta. Transaksi yang
+  dibuat pukul 00.46 WIB tanggal 25 November mendapat nomor `INV-20261124-0031`. Diperbaiki agar
+  `_next_invoice_no` memakai `today_local()`, dan ditambah tes
+  `test_invoice_date_matches_the_business_day_not_utc`.
+- `db/seed.py` juga memberi cap waktu UTC, sehingga prefiks nomor invoice tidak cocok dengan
+  tanggal yang tampil, dan sebagian transaksi "hari ini" jatuh di masa depan. Diperbaiki memakai
+  zona bisnis, melewati transaksi yang melewati jam sekarang, dan memakai hari bisnis sebagai acuan
+  `today`. Diverifikasi ulang dengan query: **0 transaksi di masa depan** dan **0 prefiks invoice
+  yang tidak cocok** dari 1873 transaksi.
+- Dev server Next.js sempat menyajikan kode lama karena `next build` menulis ke volume `.next` yang
+  dipakai mode dev. Diselesaikan dengan `docker compose restart frontend`.
+- **Koreksi pencatatan waktu.** Git Bash di mesin ini mengabaikan variabel `TZ` dan melaporkan GMT,
+  sehingga seluruh cap waktu yang saya tulis pada entri sebelumnya dengan label `(Asia/Jakarta)`
+  sebenarnya UTC, meleset 7 jam. Lima judul entri di berkas ini sudah dikoreksi ke waktu Jakarta
+  yang sebenarnya, dan entri terakhir Fase 2 berpindah tanggal menjadi 2026-11-25 00:14. Sumber
+  waktu yang dipakai sekarang adalah jam di dalam kontainer
+  (`datetime.now(ZoneInfo("Asia/Jakarta"))`), yang cocok dengan jam Postgres. Ironisnya ini kelas
+  kesalahan yang sama dengan R10, kali ini pada catatan proyek, bukan pada kode.
+- Dashboard "omzet hari ini" bisa menunjukkan nol tepat setelah seeding bila jam Jakarta masih di
+  bawah jam buka (08.00). Itu benar, bukan bug: generator tidak membuat transaksi yang belum
+  terjadi. Angka periode 7 dan 30 hari tetap terisi.
+
+Decisions:
+- Grafik dashboard digambar tangan sebagai SVG, bukan memakai pustaka grafik, karena Stitch adalah
+  sumber kebenaran tampilan dan grafik di sana juga SVG tulisan tangan.
+- Enam deviasi baru dicatat di `docs/ui/coverage.md` sebagai D6 sampai D11, bukan dibangun:
+  konsep dine-in/takeaway, diskon promo, catatan per item, pindai barcode, dan sesi kasir di layar
+  POS (D6); kolom sisa stok akhir dan kategori opname di layar stok (D7); kolom deskripsi produk
+  (D8); target harian, perbandingan periode, status rekap, dan split pembayaran di laporan (D9);
+  serta id pengguna, basis penugasan, verifikasi email, dan meter kekuatan password di profil
+  (D10). Semuanya tidak punya dasar di PRD bagian 4 atau bagian 6.
+- D11 mencatat bahwa tata letak tablet harus diturunkan sendiri, karena seluruh layar Stitch hanya
+  tersedia untuk desktop.
+- Tombol "Ekspor CSV" tidak ditampilkan sama sekali, bukan ditampilkan dalam keadaan mati, karena
+  FR-18 berprioritas S dan belum dikerjakan. Tombol mati akan menyesatkan.
+- Kartu margin di form produk tetap dibangun walau tidak disebut PRD, sebab ia hanya menghitung
+  dari harga jual dan harga pokok dan tidak menyimpan apa pun.
+- Data diambil dari sisi klien dengan cookie httpOnly, bukan lewat server component, supaya sesi
+  cukup ditangani di satu tempat untuk proyek sekecil ini.
+
+Next:
+- Fase 4: AI Business Assistant sesuai PRD bagian 7, dengan urutan validator SQL dan tesnya lebih
+  dulu, lalu modul restock deterministik, graf LangGraph, endpoint chat, layar 9 dan 10, dan
+  terakhir evaluasi 20 pertanyaan yang hasilnya disimpan apa adanya ke `eval/results.md`.
+- Bila memungkinkan, jalankan `docker compose down -v` lalu `docker compose up --build` sekali untuk
   membuktikan role `umkm_ai` terbentuk otomatis dari volume kosong.

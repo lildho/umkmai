@@ -185,8 +185,13 @@ def test_unknown_product_is_refused(db: Session, cashier) -> None:
 
 
 def test_invoice_numbers_are_sequential_per_day(db: Session, cashier) -> None:
-    """FR-13: invoice numbers run INV-YYYYMMDD-0001, 0002, and so on."""
-    from datetime import UTC, datetime
+    """FR-13: invoice numbers run INV-YYYYMMDD-0001, 0002, and so on.
+
+    The date in the number is the shop calendar day in the business timezone.
+    The containers run in UTC, so numbering by the UTC day would stamp an
+    evening sale with yesterday date while every screen showed today.
+    """
+    from app.core.timezones import today_local
 
     product = make_product(db, stock=50)
     numbers = []
@@ -195,9 +200,26 @@ def test_invoice_numbers_are_sequential_per_day(db: Session, cashier) -> None:
         db.commit()
         numbers.append(sale.invoice_no)
 
-    today = datetime.now(UTC).date()
-    prefix = f"INV-{today:%Y%m%d}-"
+    prefix = f"INV-{today_local():%Y%m%d}-"
     assert numbers == [f"{prefix}0001", f"{prefix}0002", f"{prefix}0003"]
+
+
+def test_invoice_date_matches_the_business_day_not_utc(db: Session, cashier) -> None:
+    """The invoice date follows Asia/Jakarta, which can differ from the UTC date."""
+    from datetime import UTC, datetime
+
+    from app.core.timezones import today_local
+
+    product = make_product(db, stock=10)
+    sale = sales_service.create_sale(db, _cart(product.id, 1), cashier)
+    db.commit()
+
+    assert sale.invoice_no.startswith(f"INV-{today_local():%Y%m%d}-")
+    utc_today = datetime.now(UTC).date()
+    if utc_today != today_local():
+        assert not sale.invoice_no.startswith(f"INV-{utc_today:%Y%m%d}-"), (
+            "the invoice must be numbered by the Jakarta day, not the UTC day"
+        )
 
 
 def test_empty_cart_is_refused() -> None:

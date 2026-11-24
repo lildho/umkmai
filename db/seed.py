@@ -24,7 +24,8 @@ from __future__ import annotations
 import argparse
 import random
 import sys
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 # The script lives in db/ but imports the application package. On the host that
@@ -60,6 +61,11 @@ from app.models import (  # noqa: E402
     User,
     UserRole,
 )
+
+# Sales are stamped in the business timezone, so the date shown on screen and
+# the date inside the invoice number agree. Stamping them in UTC would place
+# an evening sale on the following day.
+BUSINESS_TZ = ZoneInfo("Asia/Jakarta")
 
 RANDOM_SEED = 20261124
 DEFAULT_DAYS = 60
@@ -243,6 +249,7 @@ def generate_sales(
     payment_methods = [method for method, _w in PAYMENT_WEIGHTS]
     payment_weights = [weight for _m, weight in PAYMENT_WEIGHTS]
 
+    now = datetime.now(BUSINESS_TZ)
     sale_count = 0
     item_count = 0
     void_count = 0
@@ -252,16 +259,24 @@ def generate_sales(
         day = today - timedelta(days=day_offset)
         is_weekend = day.weekday() >= 5
         low, high = WEEKEND_SALES if is_weekend else WEEKDAY_SALES
+        # On the current day, stop at the hour the shop has actually reached.
+        last_hour = min(CLOSE_HOUR, now.hour) if day == today else CLOSE_HOUR
+        if last_hour < OPEN_HOUR:
+            continue
         for _ in range(rng.randint(low, high)):
             moment = datetime.combine(
                 day,
                 time(
-                    hour=rng.randint(OPEN_HOUR, CLOSE_HOUR),
+                    hour=rng.randint(OPEN_HOUR, last_hour),
                     minute=rng.randint(0, 59),
                     second=rng.randint(0, 59),
                 ),
-                tzinfo=UTC,
+                tzinfo=BUSINESS_TZ,
             )
+            # Never generate a sale in the future: on the current day the shop
+            # has only traded up to now.
+            if moment > now:
+                continue
             invoice_by_day[day] = invoice_by_day.get(day, 0) + 1
             invoice_no = f"INV-{day:%Y%m%d}-{invoice_by_day[day]:04d}"
 
@@ -355,7 +370,7 @@ def force_low_stock(db: Session, products: dict[str, Product], owner: User) -> N
     Done as an explicit adjustment so the movement history still explains the
     final figure, instead of a stock level appearing out of nowhere.
     """
-    now = datetime.now(UTC)
+    now = datetime.now(BUSINESS_TZ)
     for index, sku in enumerate(LOW_STOCK_SKUS):
         product = products[sku]
         # Alternate between just-below and clearly-critical.
@@ -395,7 +410,10 @@ def main() -> int:
     print("*** The data below is SYNTHETIC. It is not real business data. ***")
 
     rng = random.Random(RANDOM_SEED)
-    today = date.today()
+    # The business day, not the container UTC day. Mixing the two would make the
+    # generator skip the most recent days, because it compares this against a
+    # Jakarta clock when deciding how far the current day has traded.
+    today = datetime.now(BUSINESS_TZ).date()
 
     with SessionLocal() as db:
         if already_seeded(db):
@@ -407,7 +425,7 @@ def main() -> int:
         owner, cashier = create_users(db)
         products = create_catalogue(db)
         start = datetime.combine(
-            today - timedelta(days=args.days), time(hour=OPEN_HOUR), tzinfo=UTC
+            today - timedelta(days=args.days), time(hour=OPEN_HOUR), tzinfo=BUSINESS_TZ
         )
         opening_stock(db, products, owner, start)
 

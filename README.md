@@ -18,7 +18,7 @@ Fase 0 (scaffold) selesai. Fase berikutnya mengikuti urutan di [KICKOFF.md](KICK
 | 0 | Scaffold repo, Docker Compose | Selesai |
 | 1 | Ambil desain Stitch, audit cakupan 12 layar | Selesai (9 ekspor HTML ditunda, lihat `docs/ui/coverage.md`) |
 | 2 | Backend: model, migrasi, seed, auth/RBAC, endpoint, tes | Selesai |
-| 3 | Frontend dari desain Stitch | Belum |
+| 3 | Frontend dari desain Stitch | Selesai (layar 1-8, 11, 12) |
 | 4 | AI Business Assistant dan evaluasi | Belum |
 | 5 | QA, polish, bukti laporan | Belum |
 
@@ -119,6 +119,35 @@ Hak akses mengikuti PRD bagian 3. Kasir hanya bisa membuka halaman kasir, meliha
 produk dan stok (hanya baca), serta riwayat transaksi miliknya sendiri. Kasir
 tidak bisa membuka dashboard, laporan, manajemen pengguna, void transaksi,
 maupun AI Assistant. Pembatasan ini diberlakukan di server pada setiap endpoint.
+
+## Halaman Frontend
+
+Antarmuka berbahasa Indonesia, mengikuti desain Stitch. Masuk lewat
+<http://localhost:3000>; pemilik diarahkan ke dashboard, kasir ke halaman kasir.
+
+| Layar | Rute | Akses |
+|---|---|---|
+| Login | `/login` | Semua |
+| Dashboard | `/dashboard` | Pemilik |
+| Kasir / POS | `/pos` | Semua |
+| Daftar produk | `/produk` | Semua (ubah: pemilik) |
+| Form produk | `/produk/baru`, `/produk/{id}` | Pemilik |
+| Manajemen stok | `/stok` | Semua (catat: pemilik) |
+| Riwayat transaksi | `/transaksi`, `/transaksi/{id}` | Semua (kasir hanya miliknya) |
+| Laporan penjualan | `/laporan` | Pemilik |
+| Manajemen pengguna | `/pengguna` | Pemilik |
+| Profil | `/profil` | Semua |
+| AI Assistant, Rekomendasi restock | `/ai`, `/restock` | Fase 4, tampil nonaktif di menu |
+
+Menu disaring per peran hanya demi kenyamanan. Otorisasi sebenarnya diberlakukan
+server pada setiap endpoint, sehingga mengetik URL langsung tetap ditolak.
+
+Lint dan build frontend:
+
+```bash
+docker compose exec frontend npx next lint
+docker compose exec frontend npx next build
+```
 
 ## Endpoint API
 

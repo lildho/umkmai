@@ -2,41 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Phase 0 placeholder tokens. Phase 1 replaces them with the values extracted
-   from the Stitch design. The PRD asks for a clean light mode with a single
-   accent colour. */
+/* Design tokens taken from the Stitch project "KulinerData"
+   (projects/17205036599043194338). The source values and the extraction notes
+   are in docs/ui/design-tokens.md. Stitch is the source of truth for
+   appearance, so these hex values are copied, not chosen.
+
+   The Stitch export declares darkMode but defines no dark values, so the
+   design is light-mode only. That matches PRD section 9. */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    /* Primary accent: terracotta. primary-container is the colour actually
+       used for buttons, active nav and chart strokes; primary is its hover. */
+    --primary: 16 100% 30%;
+    --primary-foreground: 0 0% 100%;
+    --primary-container: 22 88% 41%;
+    --on-primary-container: 12 100% 95%;
+    --primary-fixed: 14 100% 91%;
+    --primary-fixed-dim: 14 100% 81%;
+
+    --secondary: 27 6% 37%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-container: 27 25% 89%;
+    --on-secondary-container: 27 5% 39%;
+
+    /* Tertiary is the amber used for the low-stock state. */
+    --tertiary: 32 100% 25%;
+    --tertiary-foreground: 0 0% 100%;
+    --tertiary-container: 32 100% 33%;
+    --tertiary-fixed: 29 100% 88%;
+    --tertiary-fixed-dim: 29 100% 74%;
+
+    --destructive: 0 75% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-container: 6 100% 92%;
+    --on-destructive-container: 4 100% 29%;
+
+    --background: 20 100% 98%;
+    --foreground: 30 7% 11%;
+    --surface: 20 100% 98%;
+    --surface-dim: 20 15% 86%;
+    --surface-container-lowest: 0 0% 100%;
+    --surface-container-low: 27 50% 96%;
+    --surface-container: 27 36% 93%;
+    --surface-container-high: 24 25% 91%;
+    --surface-container-highest: 24 18% 89%;
+    --surface-variant: 24 18% 89%;
+    --on-surface-variant: 14 23% 29%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 30 7% 11%;
+    --muted: 27 36% 93%;
+    --muted-foreground: 27 6% 37%;
+    --accent: 27 50% 96%;
+    --accent-foreground: 30 7% 11%;
 
-    --primary: 24 94% 50%;
-    --primary-foreground: 0 0% 100%;
+    --border: 14 48% 80%;
+    --input: 14 48% 80%;
+    --ring: 22 88% 41%;
 
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --inverse-surface: 30 6% 19%;
+    --inverse-on-surface: 24 29% 95%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
-
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-
-    --success: 142 71% 45%;
+    /* Status colours used by the design for stock and sale states. The Stitch
+       screens reach for Tailwind amber/emerald/red utilities here; these
+       tokens give the same meanings one name each. */
+    --success: 160 84% 29%;
     --success-foreground: 0 0% 100%;
-
-    --warning: 38 92% 50%;
-    --warning-foreground: 222 47% 11%;
-
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 24 94% 50%;
+    --success-container: 152 76% 94%;
+    --on-success-container: 158 88% 22%;
+    --warning: 32 100% 25%;
+    --warning-foreground: 0 0% 100%;
+    --warning-container: 29 100% 88%;
 
     --radius: 0.5rem;
   }
@@ -48,5 +84,10 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  /* Tabular figures keep Rupiah columns aligned in tables and KPI cards. */
+  .numeric {
+    font-variant-numeric: tabular-nums;
   }
 }

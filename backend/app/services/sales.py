@@ -5,7 +5,7 @@ caller owns the transaction boundary: these functions flush but never commit,
 so a failure anywhere leaves no partial sale behind.
 """
 
-from datetime import UTC, date, datetime
+from datetime import date
 
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, selectinload
@@ -19,6 +19,7 @@ from app.models import (
     User,
     UserRole,
 )
+from app.core.timezones import today_local
 from app.schemas.sales import SaleCreate
 from app.services.errors import (
     InsufficientStockError,
@@ -33,15 +34,19 @@ from app.services.stock import apply_movement, lock_product
 _INVOICE_LOCK_KEY = 827_314_905
 
 
-def _next_invoice_no(db: Session, when: datetime) -> str:
+def _next_invoice_no(db: Session) -> str:
     """Build the next invoice number for a day, as INV-YYYYMMDD-0001 (FR-13).
+
+    The day is the shop calendar day in the business timezone, not the UTC day.
+    The containers run in UTC, so numbering by the UTC day would stamp an
+    evening sale with yesterday date while every screen showed today.
 
     A transaction-scoped advisory lock serialises the count-then-insert, so two
     simultaneous sales cannot be handed the same number. The lock is released
     when the transaction ends, whether it commits or rolls back.
     """
     db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _INVOICE_LOCK_KEY})
-    day = when.date()
+    day = today_local()
     prefix = f"INV-{day:%Y%m%d}-"
     used = db.scalar(
         select(func.count(Sale.id)).where(Sale.invoice_no.like(f"{prefix}%"))
@@ -78,9 +83,8 @@ def create_sale(db: Session, payload: SaleCreate, cashier: User) -> Sale:
         if product.stock < qty:
             raise InsufficientStockError(product.name, qty, product.stock)
 
-    now = datetime.now(UTC)
     sale = Sale(
-        invoice_no=_next_invoice_no(db, now),
+        invoice_no=_next_invoice_no(db),
         cashier_id=cashier.id,
         total=0,
         payment_method=payload.payment_method,

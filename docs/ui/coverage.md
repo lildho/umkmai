@@ -1,6 +1,6 @@
 # UI Coverage Audit — PRD vs Stitch
 
-Audit date: 2026-11-24.
+Audit date: 2026-11-24. Updated 2026-11-25 after phase 3 built screens 1-8, 11 and 12.
 Stitch project used: **`projects/17205036599043194338` — "KulinerData UMKM Login Portal"**
 (last updated 2026-11-24 14:29 UTC).
 
@@ -143,3 +143,71 @@ section 2 requires.
 The only out-of-scope items found are the five deviations in section 3 — specifically the extra
 dashboard metrics (D1), the cashier-session concept and the `v2.4` badge (D4), and the server-status
 badge (D5). None is built.
+
+## 6. Deviations found while building (phase 3)
+
+These came out of implementing the screens, and extend the five in section 3.
+Each one is a Stitch element with no backing in `PRD.md`, so it was not built.
+
+### D6 — POS carries five concepts the data model does not have
+`06-kasir-pos.jpg` shows dine-in versus takeaway, a promo discount line, free
+text notes per cart line ("Less sugar, es normal"), a barcode scan action, and a
+cashier session badge ("Sesi Kasir #01"). None has a column in PRD section 6 and
+none is a requirement in section 4. **Not built.** The cash-received and change
+helper on the same screen is also absent: the PRD never asks for it, and it
+persists nothing.
+
+### D7 — Stock screen shows a running balance and an opname category
+`05-manajemen-stok.jpg` has a "Sisa Stok Akhir" column and a "Kategori Opname"
+dropdown (penyusutan / kerusakan). The running balance is not stored and cannot
+be computed correctly from a filtered or paginated page, and the opname category
+has no column: in PRD section 6 the reason is free text. **Neither is built.**
+The "Akurasi Stok Outlet" percentage is a derived metric the PRD never defines,
+so it is not built either.
+
+### D8 — Product form has a description field
+`04-tambah-produk.jpg` includes "Deskripsi Singkat / Catatan Racikan". The
+`products` table in PRD section 6 has no description column. **Not built.** The
+live margin card on the same screen *is* built, because it is computed from
+price and cost and stores nothing.
+
+### D9 — Report screen shows figures outside FR-17
+`08-laporan-penjualan.jpg` shows a daily target line, a previous-period
+comparison, a "Status Rekap" column and a payment split (Tunai versus QRIS and
+Transfer). FR-17 asks only for per period, per product and per category.
+**Not built.** "Ekspor CSV" is FR-18 at priority **S**, so it waits until every
+M item works, and the button is absent rather than present and dead.
+
+### D10 — Profile screen shows account facts the model does not hold
+`12-profil.jpg` shows a user id badge, "Terdaftar Sejak" as a fixed date,
+"Basis Penugasan", an email verification tick and a device-session note. Only
+the registration date exists in the data model and it is shown; the rest are
+**not built**. The password strength meter is also absent, because the PRD sets
+no policy beyond a minimum length, so the screen states the rule actually
+enforced instead of scoring against an invented one.
+
+### D11 — Tablet layout had to be derived, not copied
+As recorded in D2, every Stitch screen is desktop at 1600 or 2560px. The POS
+screen in particular needed a layout the design does not provide: below the
+two-column breakpoint the cart falls into normal flow and a fixed summary bar
+keeps the total and the save action visible, which satisfies the PRD section 9
+requirement for an always-visible cart summary without the cart covering the
+product grid. The sidebar collapses to a horizontal tab bar below `lg` for the
+same reason. Both are derived in the same visual language, not taken from Stitch.
+
+## 7. Screens built in phase 3
+
+| No | Screen | Route | Status |
+|---|---|---|---|
+| 1 | Login | `/login` | Built |
+| 2 | Dashboard | `/dashboard` | Built |
+| 3 | Daftar produk | `/produk` | Built |
+| 4 | Form produk | `/produk/baru`, `/produk/{id}` | Built |
+| 5 | Manajemen stok | `/stok` | Built |
+| 6 | Kasir / POS | `/pos` | Built |
+| 7 | Riwayat transaksi dan detail | `/transaksi`, `/transaksi/{id}` | Built |
+| 8 | Laporan penjualan | `/laporan` | Built |
+| 9 | AI Assistant | `/ai` | Phase 4. Shown disabled in the menu. |
+| 10 | Rekomendasi restock | `/restock` | Phase 4. Shown disabled in the menu. |
+| 11 | Manajemen pengguna | `/pengguna` | Built |
+| 12 | Profil dan ganti password | `/profil` | Built |
