@@ -20,6 +20,10 @@
     --accent-foreground: 24 10% 18%;
     --destructive: 0 72% 45%;
     --destructive-foreground: 40 33% 98%;
+    --success: 145 55% 34%;
+    --success-foreground: 40 33% 98%;
+    --warning: 35 92% 48%;
+    --warning-foreground: 40 33% 98%;
     --border: 30 15% 88%;
     --input: 30 15% 88%;
     --ring: 24 85% 45%;

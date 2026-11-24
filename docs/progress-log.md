@@ -136,3 +136,57 @@ Decisions:
 
 Next: Fase 1 — UI/UX dengan FigCraft: user flow per peran, design tokens, wireframe dan mockup
 hi-fi 12 layar, screenshot ke `docs/ui/`.
+
+## 2026-11-24 15:45 (Asia/Jakarta)
+Planned: Fase 1 dari KICKOFF.md — user flow per peran, design tokens, wireframe dan mockup hi-fi
+untuk 12 layar PRD bagian 9 memakai FigCraft lewat MCP, lalu ekspor screenshot ke `docs/ui/`.
+
+Done:
+- `docs/ui/user-flows.md`: peta peran ke layar, lalu lima diagram Mermaid — alur masuk, alur
+  Pemilik (produk, stok, transaksi, laporan, AI, restock, pengguna, profil), alur Kasir, alur
+  permintaan yang ditolak karena peran, dan tabel keadaan kosong/memuat/error untuk tujuh layar
+  utama.
+- `docs/ui/design-tokens.md`: warna (12 token, HSL dan heksadesimal), aturan badge status stok,
+  tipografi 9 tingkat berbasis Inter, radius, spacing kelipatan 4, tata letak, elevasi, aturan
+  ramah sentuhan layar kasir (target sentuh minimal 44×44, tombol produk 160×112, tombol simpan
+  tinggi 56), format Rupiah dan tanggal Indonesia, serta daftar komponen berulang.
+- Token `success` (`145 55% 34%`) dan `warning` (`35 92% 48%`) ditambahkan ke
+  `frontend/app/globals.css` dan `frontend/tailwind.config.ts` supaya dokumen dan kode memakai
+  nilai yang sama.
+- `docs/ui/umkm-kuliner-ui.figcraft` (103 KB) berisi tiga halaman terisi: halaman token dan
+  komponen, 12 wireframe lo-fi, dan 12 mockup hi-fi. Sidebar pemilik dibuat sebagai komponen
+  FigCraft dan dipakai sebagai instance pada 10 layar, dengan keadaan menu aktif diatur per layar.
+- Ekspor PNG ke `docs/ui/`: 12 berkas `hifi-01-login.png` sampai `hifi-12-profil.png`,
+  `tokens-komponen.png`, dan `wireframe-semua-layar.png`.
+- `docs/ui/README.md`: isi berkas desain, daftar screenshot dengan pemetaan ke nomor layar PRD,
+  catatan bahwa data pada mockup sintetis, dan daftar yang belum selesai.
+
+Verifikasi nyata:
+- Screenshot render dari FigCraft diperiksa untuk halaman token, wireframe layar kasir, dan
+  mockup hi-fi Login, Dashboard, Kasir, serta AI Assistant. Tata letak, warna, dan teks Indonesia
+  tampil sesuai rencana.
+- Seluruh 14 perintah ekspor mengembalikan path dan ukuran berkas (81 KB sampai 284 KB).
+- Berkas desain disimpan ulang beberapa kali selama pengerjaan; simpan terakhir 103.093 byte.
+
+Blocked / issues:
+- Batas pemakaian (usage limit) sesi tercapai sebelum halaman 4 berkas desain (frame khusus untuk
+  keadaan kosong, memuat, dan error) sempat digambar. Halaman 4 sudah dibuat tetapi masih kosong.
+  Definisi tertulis tiap keadaan ada di `docs/ui/user-flows.md` bagian 6.
+- Dua kesalahan parameter saat memakai MCP FigCraft, keduanya langsung diperbaiki: properti
+  `padding` ditolak pada layer teks (hanya frame yang punya auto layout), dan `component.create`
+  tidak menerima parameter `name`.
+
+Decisions:
+- Sidebar dibuat sebagai komponen dengan instance per layar, bukan digambar ulang tiap layar,
+  supaya jumlah layer dan jumlah panggilan MCP jauh lebih kecil dan menu tetap konsisten.
+- Komponen lain (tombol, badge, field, baris tabel) digambar langsung di tiap layar dan
+  didokumentasikan sekali di halaman token, karena waktu pengerjaan pendek (risiko R4).
+- Layar kasir memakai frame 1194×834 mendatar tanpa sidebar penuh agar ruang layar tablet dipakai
+  maksimal, sesuai arah desain PRD bagian 9.
+- Data pada mockup memakai nama produk dan angka yang konsisten antar layar (misalnya Es Teh Manis
+  dan Ayam Geprek muncul sebagai stok menipis di dashboard, daftar produk, kasir, dan restock)
+  supaya layar dapat dibaca sebagai satu cerita saat demo.
+
+Next: Melanjutkan sisa Fase 1, yaitu menggambar halaman 4 (keadaan kosong, memuat, error) dan
+mengekspornya, lalu Fase 2 — backend: model, migrasi Alembic, view dan role read-only, auth dan
+RBAC, endpoint, seed sintetis, serta tes pytest.
