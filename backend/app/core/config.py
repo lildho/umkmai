@@ -1,4 +1,4 @@
-"""Application configuration, loaded from environment variables only."""
+"""Application configuration, loaded from environment variables."""
 
 from functools import lru_cache
 
@@ -6,36 +6,34 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Runtime settings. No secret has a usable default value."""
+    """Runtime settings. Values come from the environment or a local .env file."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "UMKM Kuliner API"
     app_env: str = "development"
-    api_prefix: str = "/api"
+    debug: bool = False
 
-    # Database (application role: read/write)
+    # Database
     database_url: str = "postgresql+psycopg://umkm:umkm@localhost:5432/umkm"
 
-    # Database (AI role: SELECT-only on whitelisted views). Created in phase 4.
-    ai_database_url: str | None = None
+    # AI read-only database role (used from phase 4 onwards)
+    ai_database_url: str = ""
 
-    # LLM provider. Never hardcode a model or key in source.
-    llm_provider: str | None = None
-    llm_model: str | None = None
-    llm_api_key: str | None = None
+    # LLM provider. Never hardcode these; they always come from the environment.
+    llm_provider: str = ""
+    llm_model: str = ""
+    llm_api_key: str = ""
 
     # Auth
-    session_secret: str = "change-me-in-env"
-    session_cookie_name: str = "umkm_session"
+    secret_key: str = "change-me-in-env"
+    access_token_expire_minutes: int = 720
 
-    cors_origins: str = "http://localhost:3000"
-
-    @property
-    def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+    # CORS
+    frontend_origin: str = "http://localhost:3000"
 
 
 @lru_cache
 def get_settings() -> Settings:
+    """Return a cached Settings instance."""
     return Settings()

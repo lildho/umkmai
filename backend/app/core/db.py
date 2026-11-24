@@ -1,4 +1,4 @@
-"""SQLAlchemy engine, session factory, and declarative base."""
+"""Database engine and session management."""
 
 from collections.abc import Generator
 
@@ -7,18 +7,17 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
 
-settings = get_settings()
-
-engine = create_engine(settings.database_url, pool_pre_ping=True, future=True)
-SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, future=True)
-
 
 class Base(DeclarativeBase):
     """Base class for all ORM models."""
 
 
+engine = create_engine(get_settings().database_url, pool_pre_ping=True, future=True)
+SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, future=True)
+
+
 def get_db() -> Generator[Session, None, None]:
-    """FastAPI dependency that yields a database session."""
+    """FastAPI dependency that yields a database session and always closes it."""
     db = SessionLocal()
     try:
         yield db

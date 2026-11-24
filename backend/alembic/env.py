@@ -1,4 +1,4 @@
-"""Alembic migration environment."""
+"""Alembic environment. The database URL comes from application settings."""
 
 from logging.config import fileConfig
 
@@ -7,7 +7,9 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.core.db import Base
-import app.models  # noqa: F401  - register models on Base.metadata
+
+# Importing the models package registers every model on Base.metadata.
+import app.models  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
@@ -19,6 +21,7 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
+    """Emit SQL to the script output instead of running it against a database."""
     context.configure(
         url=config.get_main_option("sqlalchemy.url"),
         target_metadata=target_metadata,
@@ -31,6 +34,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    """Run migrations against a live database connection."""
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

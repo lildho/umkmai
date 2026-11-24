@@ -1,1 +1,7 @@
-Alembic migrations. Tables from PRD section 6 are added in phase 2.
+Alembic migrations for the UMKM Kuliner backend.
+
+The database URL is not stored here. alembic/env.py reads it from the
+application settings, which read it from the environment.
+
+Create a migration:  alembic revision --autogenerate -m "message"
+Apply migrations:    alembic upgrade head

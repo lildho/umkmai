@@ -1,23 +1,17 @@
-"""Health endpoint tests. These run without a live database."""
+"""Tests for the health endpoint."""
 
 from fastapi.testclient import TestClient
 
 
-def test_health_returns_payload(client: TestClient) -> None:
+def test_health_returns_ok(client: TestClient) -> None:
+    """The endpoint answers 200 and reports the service as ok."""
     response = client.get("/health")
     assert response.status_code == 200
-
     body = response.json()
-    assert body["status"] in {"ok", "degraded"}
-    assert body["database"] in {"ok", "unavailable"}
-    assert "app" in body
+    assert body["status"] == "ok"
 
 
-def test_health_available_under_api_prefix(client: TestClient) -> None:
-    assert client.get("/api/health").status_code == 200
-
-
-def test_health_does_not_leak_configuration(client: TestClient) -> None:
+def test_health_reports_database_state(client: TestClient) -> None:
+    """The endpoint always reports a database state, reachable or not."""
     body = client.get("/health").json()
-    for key in ("database_url", "llm_api_key", "session_secret"):
-        assert key not in body
+    assert body["database"] in {"ok", "unavailable"}

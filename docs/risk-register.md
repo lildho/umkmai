@@ -1,15 +1,18 @@
 # Risk Register
 
-Status: **open** (belum ditangani / masih berjalan), **mitigated** (mitigasi sudah
-diterapkan dan terbukti), **occurred** (risiko benar-benar terjadi).
+Daftar risiko proyek. Risiko awal R1-R7 berasal dari PRD.md bagian 12.
+Status yang dipakai: **open** (masih mungkin terjadi), **mitigated** (sudah ditangani),
+**occurred** (sudah terjadi).
 
-Sumber awal: PRD bagian 12. Diperbarui sepanjang pengerjaan.
+Terakhir diperbarui: 2026-11-24.
 
-| ID | Risiko | Dampak | Kemungkinan | Mitigasi | Status | Catatan terakhir |
-|---|---|---|---|---|---|---|
-| R1 | Akurasi text-to-SQL tidak konsisten | Jawaban AI salah dan menyesatkan | Sedang | Skema view sederhana, contoh few-shot, satu kali perbaikan SQL, tampilkan SQL ke pengguna, evaluasi terukur 20 pertanyaan | open | Belum dikerjakan; mitigasi dibangun pada fase 4. |
-| R2 | LLM API gagal, kena rate limit, atau tidak ada internet saat demo | Fitur AI tidak bisa didemokan | Sedang | Simpan rekaman demo, cache beberapa jawaban contoh, siapkan API key cadangan | open | Kunci LLM belum dikonfigurasi. |
-| R3 | Scope melebar | Tidak selesai tepat waktu | Tinggi | Pegang prioritas M, tunda S, tolak fitur di luar PRD | open | Fase 0 dijaga minimal: hanya kerangka, tanpa fitur. |
-| R4 | Waktu pengerjaan sangat pendek (deadline pekan ini) | Kualitas turun | Tinggi | Urutan fase ketat dari KICKOFF.md, commit kecil dan sering, sisakan buffer di akhir | open | Fase 0 selesai pada hari 1 sesuai rencana PRD bagian 11. |
-| R5 | AI menghasilkan SQL berbahaya | Kebocoran atau perubahan data | Sedang | Tiga lapis pertahanan: klasifikasi intent, validator `sqlglot`, role database read-only terbatas pada 3 view | open | Role read-only dan view dibuat pada fase 2, validator pada fase 4. |
-| R6 | Data seed tidak realistis | Jawaban AI terlihat janggal saat demo | Sedang | Generator berpola (akhir pekan lebih ramai, produk laris berbeda), label sintetis, review manual | open | Generator seed dibuat pada fase 2. |
+| ID | Risiko | Dampak | Mitigasi | Status | Catatan |
+|---|---|---|---|---|---|
+| R1 | Akurasi text-to-SQL tidak konsisten | Jawaban AI salah | Skema view sederhana, contoh few-shot, satu kali perbaikan, tampilkan SQL ke pengguna, evaluasi terukur | open | Belum diuji. Baru bisa dinilai setelah evaluasi di fase 4. |
+| R2 | LLM API gagal, kena rate limit, atau tidak ada internet saat demo | Fitur AI tidak bisa didemokan | Simpan rekaman demo, cache beberapa jawaban contoh, siapkan API key cadangan | open | Belum ada rekaman demo maupun key cadangan. |
+| R3 | Scope melebar | Tidak selesai tepat waktu | Pegang prioritas M, tunda S, tolak fitur di luar PRD | open | Aturan sudah tertulis di CLAUDE.md. |
+| R4 | Waktu pengerjaan sangat pendek | Kualitas turun | Urutan kerja ketat per fase, commit kecil, buffer di akhir | open | Deadline pekan ini. Fase 0 selesai. |
+| R5 | AI menghasilkan SQL berbahaya | Kebocoran atau perubahan data | Tiga lapis: klasifikasi intent, validator sqlglot, role database read-only | open | Belum diimplementasikan (fase 2 untuk role, fase 4 untuk validator). |
+| R6 | Data seed tidak realistis | Jawaban AI terlihat janggal | Generator berpola dengan seed acak tetap, label sintetis, review manual | open | Generator dibuat di fase 2. |
+| R7 | Desain Stitch tidak mencakup semua layar, atau berasal dari project yang salah | Frontend tidak sesuai kebutuhan atau banyak rework | Fase 1 memverifikasi project Stitch dan menulis docs/ui/coverage.md. Layar yang kurang dibangun dengan bahasa visual yang sama dan dicatat sebagai gap | open | Fase 1 belum dijalankan pada repo ini. |
+| R8 | Docker daemon tidak berjalan di mesin pengembang | Verifikasi `docker compose up` tertunda, bukti NFR-05 belum ada | Jalankan Docker Desktop sebelum verifikasi; catat hasil verifikasi apa adanya di progress log | open | Terjadi saat fase 0: daemon mati, lihat catatan verifikasi di progress-log.md. |

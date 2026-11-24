@@ -1,59 +1,34 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-const layar = [
-  "Login",
-  "Dashboard",
-  "Daftar produk",
-  "Manajemen stok",
-  "Kasir / POS",
-  "Riwayat transaksi",
-  "Laporan penjualan",
-  "AI Assistant",
-  "Rekomendasi restock",
-  "Manajemen pengguna",
-];
-
-export default function HalamanBeranda() {
+/**
+ * Phase 0 placeholder page. Phase 3 replaces it with the screens translated
+ * from the Stitch design.
+ */
+export default function HomePage() {
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-16">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-primary">Scaffold awal</p>
+    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 p-8">
+      <div className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">
-          Sistem Inventaris &amp; Penjualan UMKM Kuliner
+          Sistem Inventaris dan Penjualan UMKM Kuliner
         </h1>
         <p className="text-muted-foreground">
-          Kerangka proyek sudah berjalan. Antarmuka sebenarnya dibangun pada fase berikutnya.
+          Scaffold awal. Tampilan akan mengikuti desain Stitch pada fase berikutnya.
         </p>
-      </header>
+      </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Layar yang direncanakan</CardTitle>
-          <CardDescription>Mengacu pada PRD bagian 9.</CardDescription>
+          <CardTitle>Status pengerjaan</CardTitle>
+          <CardDescription>Fase 0: scaffold proyek dan Docker Compose.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <ul className="grid gap-2 text-sm sm:grid-cols-2">
-            {layar.map((nama) => (
-              <li key={nama} className="rounded-md bg-muted px-3 py-2 text-muted-foreground">
-                {nama}
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Catatan data</CardTitle>
-          <CardDescription>
-            Seluruh data contoh pada sistem ini bersifat sintetis, bukan data usaha nyata.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline">
-            <a href="http://localhost:8000/health">Cek status backend</a>
-          </Button>
+        <CardContent className="space-y-2 text-sm">
+          <p>
+            Backend tersedia di <code className="rounded bg-muted px-1">http://localhost:8000</code>{" "}
+            dengan endpoint <code className="rounded bg-muted px-1">/health</code>.
+          </p>
+          <p className="text-muted-foreground">
+            Data contoh pada sistem ini bersifat sintetis, bukan data usaha nyata.
+          </p>
         </CardContent>
       </Card>
     </main>
