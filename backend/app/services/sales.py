@@ -10,6 +10,7 @@ from datetime import date
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.timezones import today_local
 from app.models import (
     MovementType,
     Product,
@@ -19,7 +20,6 @@ from app.models import (
     User,
     UserRole,
 )
-from app.core.timezones import today_local
 from app.schemas.sales import SaleCreate
 from app.services.errors import (
     InsufficientStockError,

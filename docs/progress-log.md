@@ -461,3 +461,65 @@ Next:
   terakhir evaluasi 20 pertanyaan yang hasilnya disimpan apa adanya ke `eval/results.md`.
 - Bila memungkinkan, jalankan `docker compose down -v` lalu `docker compose up --build` sekali untuk
   membuktikan role `umkm_ai` terbentuk otomatis dari volume kosong.
+
+## 2026-11-25 01:22 (Asia/Jakarta)
+
+Planned:
+- Menetapkan provider dan model LLM untuk Fase 4. Pengembang memilih Groq dan sudah mengisi
+  `LLM_API_KEY`; pemilihan model diserahkan ke saya.
+
+Done:
+- Memverifikasi kunci ada di `.env` tanpa menampilkan nilainya: panjang 56 karakter, berawalan
+  `gsk_`, sesuai format kunci Groq.
+- Menanyakan daftar model ke `GET https://api.groq.com/openai/v1/models`. Akun ini punya
+  **11 model aktif**, tetapi hanya tiga yang layak untuk teks-ke-SQL:
+  `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, dan `qwen/qwen3.8-27b`. Sisanya di luar kebutuhan:
+  `whisper-large-v3` dan `whisper-large-v3-turbo` untuk pengenalan suara, dua model
+  `canopylabs/orpheus` untuk sintesis suara, `allam-2-7b` berfokus bahasa Arab dengan konteks
+  4096, `openai/gpt-oss-safeguard-20b` adalah pengklasifikasi keamanan, dan dua
+  `meta-llama/llama-prompt-guard-2` adalah pendeteksi prompt injection dengan konteks 512.
+- Membandingkan ketiga kandidat dengan pekerjaan yang sebenarnya, bukan menebak dari reputasi:
+  empat pertanyaan khas (agregasi, top-N, join kategori, stok) terhadap skema tiga view PRD
+  bagian 6, `temperature` 0, lalu hasil SQL diperiksa bentuknya (satu statement, hanya SELECT,
+  hanya view yang di-whitelist, wajib ada LIMIT).
+
+Verified (hasil nyata dari skrip pembanding):
+
+| Model | Lulus | Median | Terburuk |
+|---|---|---|---|
+| `openai/gpt-oss-120b` | 4/4 | 1,27 s | 1,59 s |
+| `openai/gpt-oss-20b` | 3/4 | 1,05 s | 1,49 s |
+| `qwen/qwen3.8-27b` | 4/4 | 1,33 s | 4,84 s |
+
+- `openai/gpt-oss-20b` gagal pada pertanyaan "omzet per kategori minggu lalu" karena menghasilkan
+  SQL tanpa `LIMIT`.
+- `qwen/qwen3.8-27b` benar semua tetapi latensinya tidak stabil: satu pertanyaan memakan 4,84 detik,
+  tiga kali lipat median.
+
+Blocked / issues:
+- Percobaan pertama memanggil API Groq dari Python gagal dengan `HTTP 403: error code: 1010` pada
+  semua model. Itu blokir Cloudflare terhadap sidik jari permintaan, bukan galat autentikasi:
+  `curl` ke endpoint yang sama berhasil dengan kunci yang sama. Penyebabnya User-Agent bawaan
+  `Python-urllib`. Diselesaikan dengan mengirim User-Agent biasa. **Catatan untuk Fase 4:** klien
+  HTTP yang dipakai graf LangGraph harus mengirim User-Agent yang wajar, kalau tidak panggilan akan
+  ditolak di tepi jaringan sebelum sampai ke Groq.
+
+Decisions:
+- Model yang dipakai: **`openai/gpt-oss-120b`**. Alasannya akurasi bentuk SQL 4/4 sekaligus
+  latensi terburuk paling rendah (1,59 s). Risiko R1 adalah akurasi teks-ke-SQL, dan model yang
+  melewatkan aturan `LIMIT` seperti varian 20b menambah risiko itu, walaupun validator tetap akan
+  memaksa `LIMIT`. Latensi terburuk `qwen/qwen3.8-27b` membuat angka NFR-04 jelek tanpa imbalan
+  akurasi.
+- Ditambahkan `LLM_BASE_URL` (`https://api.groq.com/openai/v1`). Groq menyajikan API yang kompatibel
+  dengan OpenAI, sehingga base URL inilah yang sebenarnya memilih provider, sementara
+  `LLM_PROVIDER` hanya menamainya untuk log. Dengan begitu pindah provider cukup mengubah env,
+  sesuai CLAUDE.md yang melarang model ditulis di kode.
+- Ditambahkan `llm_timeout_seconds` (default 30) supaya satu panggilan lambat tidak menahan
+  permintaan terbuka.
+- Hasil pembanding ini **bukan** evaluasi PRD bagian 7.4. Ia hanya memeriksa bentuk SQL, bukan
+  kebenaran hasil terhadap SQL acuan. Evaluasi 20 pertanyaan yang sebenarnya tetap dikerjakan di
+  Fase 4 dan hasilnya disimpan apa adanya ke `eval/results.md`.
+
+Next:
+- Fase 4 sesuai urutan di KICKOFF.md: validator SQL beserta tesnya lebih dulu, lalu modul restock
+  deterministik, graf LangGraph, endpoint chat, layar 9 dan 10, dan terakhir evaluasi 20 pertanyaan.

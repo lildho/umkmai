@@ -21,9 +21,15 @@ class Settings(BaseSettings):
     ai_database_url: str = ""
 
     # LLM provider. Never hardcode these; they always come from the environment.
+    # The base URL is what actually selects the provider, since Groq and most
+    # others serve an OpenAI-compatible API. llm_provider only names it in logs.
     llm_provider: str = ""
     llm_model: str = ""
     llm_api_key: str = ""
+    llm_base_url: str = ""
+    # Short ceiling for one assistant call, so a slow provider cannot hold a
+    # request open. PRD NFR-04 reports median and worst-case latency.
+    llm_timeout_seconds: float = 30.0
 
     # Auth
     secret_key: str = "change-me-in-env"
