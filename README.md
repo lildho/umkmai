@@ -147,7 +147,19 @@ Lint dan build frontend:
 
 ```bash
 docker compose exec frontend npx next lint
-docker compose exec frontend npx next build
+docker compose exec -e NEXT_DIST_DIR=.next-build frontend npx next build
+```
+
+`NEXT_DIST_DIR` wajib diisi saat menjalankan build. Kontainer frontend
+menjalankan `next dev`, dan build produksi tanpa direktori terpisah akan
+menimpa `.next` milik dev server, sehingga halaman gagal dimuat dengan
+`Error: Cannot find module './NNN.js'`.
+
+Jika terlanjur terjadi, bersihkan dan jalankan ulang dev server:
+
+```bash
+docker compose exec frontend sh -c "rm -rf /app/.next/*"
+docker compose restart frontend
 ```
 
 ## Endpoint API
@@ -258,6 +270,7 @@ volume kosong, bukan dari perkiraan.
 | Evaluasi AI (PRD bagian 7.4) | `docker compose exec backend python /eval/run_eval.py` | akurasi 93,3%, penolakan adversarial 100% |
 | Lint backend | `docker compose exec backend ruff check .` | All checks passed |
 | Lint dan build frontend | `docker compose exec frontend npx next lint` | bersih, 16 rute |
+| Build produksi | `docker compose exec -e NEXT_DIST_DIR=.next-build frontend npx next build` | sukses |
 
 Seluruh kebutuhan PRD, termasuk ketiga item prioritas **S** (FR-16 void,
 FR-18 ekspor CSV, FR-25 umpan balik), sudah dikerjakan. Hal yang tetap terbuka

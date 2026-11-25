@@ -774,3 +774,42 @@ Next:
   FR-18 (ekspor CSV), dan FR-25 (umpan balik).
 - Yang tersisa bukan pekerjaan kode: siapkan mitigasi R2 sebelum demo, yaitu rekaman cadangan atau
   API key kedua, karena kuota penyedia sudah pernah menggagalkan satu run evaluasi.
+
+## 2026-11-25 21:30 (Asia/Jakarta)
+
+Planned:
+- Menanggapi laporan pengguna: halaman `localhost:3000` gagal dimuat dengan
+  `Error: Cannot find module './916.js'`.
+
+Done:
+- Penyebabnya saya sendiri. Kontainer frontend menjalankan `npm run dev`, sementara saya beberapa
+  kali menjalankan `npx next build` di kontainer yang sama untuk verifikasi. Build produksi menulis
+  ke `/app/.next` yang juga dipakai dev server, sehingga manifest dan chunk-nya bercampur dan dev
+  server mencari modul yang tidak ada. Masalah yang sama sempat muncul di Fase 3 dan waktu itu saya
+  hanya me-restart kontainer, jadi akar masalahnya tidak pernah ditutup.
+- Perbaikan langsung: isi `/app/.next` dihapus lalu kontainer frontend di-restart.
+- Perbaikan akar masalah: `next.config.ts` kini membaca `distDir` dari `NEXT_DIST_DIR`, sehingga
+  build verifikasi menulis ke `.next-build` dan tidak pernah menyentuh `.next` milik dev server.
+  `.next-build/` ditambahkan ke `.gitignore` dan `.dockerignore`.
+- README diperbarui: perintah build sekarang menyertakan `NEXT_DIST_DIR`, beserta langkah pemulihan
+  bila galat ini terlanjur muncul.
+
+Verified (hasil nyata):
+- Setelah pembersihan, tujuh rute dicek dan seluruhnya membalas HTTP 200: `/`, `/login`,
+  `/dashboard`, `/pos`, `/laporan`, `/ai`, `/restock`.
+- Build produksi dijalankan ulang dengan `NEXT_DIST_DIR=.next-build` **sementara dev server tetap
+  hidup**, lalu `/login`, `/dashboard`, dan `/laporan` tetap membalas HTTP 200. Kedua direktori
+  terbukti terpisah: `.next` berisi 9 entri, `.next-build` berisi 19 entri.
+- Backend tetap sehat: `/health` membalas `"database":"ok"`.
+
+Blocked / issues:
+- Tidak ada yang tersisa. Perlu dicatat bahwa galat ini murni masalah lingkungan pengembangan,
+  bukan cacat pada kode aplikasi. Tidak ada tes yang gagal sebelum maupun sesudahnya, dan itu juga
+  alasan mengapa suite tes tidak menangkapnya.
+
+Decisions:
+- Memisahkan direktori keluaran lebih baik daripada sekadar melarang menjalankan build. Verifikasi
+  build tetap perlu dijalankan, dan sekarang aman dilakukan kapan pun tanpa mengganggu dev server.
+
+Next:
+- Tidak ada pekerjaan kode yang tersisa. Mitigasi R2 tetap perlu disiapkan sebelum demo.
