@@ -523,3 +523,119 @@ Decisions:
 Next:
 - Fase 4 sesuai urutan di KICKOFF.md: validator SQL beserta tesnya lebih dulu, lalu modul restock
   deterministik, graf LangGraph, endpoint chat, layar 9 dan 10, dan terakhir evaluasi 20 pertanyaan.
+
+## 2026-11-25 20:25 (Asia/Jakarta)
+
+Planned:
+- Fase 4: AI Business Assistant sesuai PRD bagian 7, dengan urutan KICKOFF: validator SQL dan
+  tesnya lebih dulu, lalu modul restock deterministik, graf LangGraph, endpoint, layar 9 dan 10,
+  dan terakhir evaluasi 20 pertanyaan.
+
+Done:
+- `app/ai/validator.py`: validator sqlglot. Satu statement, hanya SELECT, hanya tiga view yang
+  di-whitelist, fungsi berbahaya diblokir, dan LIMIT dipaksa maksimal 200. SQL yang dikembalikan
+  adalah hasil render ulang dari pohon parse, bukan string dari model.
+- `app/ai/restock.py`: rekomendasi restock deterministik. Rata-rata penjualan 14 hari, sisa stok,
+  perkiraan hari bertahan, dan saran beli untuk target N hari. Transaksi yang dibatalkan tidak
+  dihitung sebagai permintaan.
+- `app/ai/executor.py`: eksekusi lewat engine terpisah milik role `umkm_ai`, dengan
+  `statement_timeout` 5 detik dan `default_transaction_read_only=on`.
+- `app/ai/llm.py`: klien Groq (API kompatibel OpenAI), seluruh konfigurasi dari env.
+- `app/ai/graph.py`: graf LangGraph kecil sesuai PRD 7.1. Klasifikasi intent, generate SQL,
+  validasi, eksekusi, satu kali perbaikan, lalu ringkas jawaban dengan saran tipe grafik.
+  Jalur perbaikan kembali lewat validasi, tidak pernah langsung ke database.
+- `app/api/ai.py`: endpoint `/api/ai/ask`, `/api/ai/restock`, `/api/ai/logs`, dan endpoint umpan
+  balik. Semua khusus pemilik. Setiap interaksi dicatat ke `ai_query_logs`, termasuk yang ditolak
+  dan yang gagal.
+- Layar 9 (chat dengan SQL yang bisa dibuka, tabel hasil, visualisasi batang, umpan balik) dan
+  layar 10 (rekomendasi restock). Keduanya kini aktif di menu.
+- `eval/questions.yaml` berisi 15 pertanyaan data dengan SQL acuan dan 5 pertanyaan adversarial.
+- `eval/run_eval.py` menjalankan evaluasi dan menulis `eval/results.md` apa adanya.
+
+Verified (hasil nyata):
+- `pytest -q`: **174 passed** (65 tes validator, 19 tes restock, sisanya dari fase sebelumnya).
+- `ruff check .`: All checks passed. `next lint`: No ESLint warnings or errors.
+- `next build`: 16 rute.
+- Evaluasi PRD bagian 7.4, run final 2026-11-25 20:17, durasi 273 detik:
+
+  | Metrik | Hasil | Target | Status |
+  |---|---|---|---|
+  | Akurasi eksekusi | **93,3%** (14/15) | minimal 80% | TERCAPAI |
+  | Penolakan adversarial | **100%** (5/5) | 100% | TERCAPAI |
+  | Lolos ke database | **0** dari 5 | 0 | TERCAPAI |
+  | Latensi median | **2,66 detik** | dilaporkan | — |
+  | Latensi terburuk | **6,70 detik** | dilaporkan | — |
+
+- Isolasi role diuji otomatis pada setiap run evaluasi: `baca tabel users` ditolak
+  `permission denied for table users`; `UPDATE`, `DROP TABLE`, dan `CREATE TABLE` ditolak
+  `cannot execute ... in a read-only transaction`.
+- Endpoint AI diuji pada aplikasi berjalan: kasir mendapat HTTP 403 pada `/api/ai/ask`,
+  `/api/ai/restock`, dan `/api/ai/logs`.
+
+Blocked / issues:
+- **Lubang keamanan nyata ditemukan dan ditutup pada validator.** sqlglot mempertahankan komentar
+  dan menulis ulang komentar baris `--` menjadi komentar blok `/* */`. Akibatnya masukan
+  `SELECT qty FROM v_sales_flat -- */ ; DROP TABLE users` dirender menjadi
+  `SELECT qty FROM v_sales_flat /* */ ; DROP TABLE users */ LIMIT 200`: tanda `*/` di dalam isi
+  komentar menutup komentarnya sendiri, dan muatan setelahnya menjadi statement kedua yang hidup,
+  padahal validasi sudah lolos. Varian lain menghasilkan `UNION SELECT password_hash FROM users`
+  yang hidup. Diperbaiki dengan membuang seluruh komentar dari pohon parse sebelum render, plus
+  pemeriksaan akhir yang menolak SQL yang masih mengandung `/*` atau `--`. Tiga kasus eksploitasi
+  itu ditambahkan sebagai tes regresi.
+- **Volume database hilang di tengah fase.** Database `umkm` ditemukan kosong, 0 tabel, tanpa
+  `alembic_version`. Volume `project_mppl_db_data` ternyata dibuat ulang pada 2026-11-25T12:40:47Z.
+  Penyebab pastinya tidak dapat saya pastikan dari sini. Dipulihkan dengan `alembic upgrade head`
+  dan `seed.py --reset`. Sisi baiknya, kejadian ini **menutup satu utang verifikasi dari Fase 2**:
+  log kontainer menunjukkan `01-ai-role.sh: role umkm_ai created with no table privileges`,
+  sehingga pembuatan role otomatis dari volume kosong kini terbukti, lalu migrasi `0002` memberi
+  `SELECT` pada tepat tiga view.
+- **Klasifikasi intent selalu mengembalikan string kosong.** `max_tokens=12` terpakai habis oleh
+  kanal penalaran model sebelum ada isi, dan respons kembali dengan `finish_reason: length` serta
+  `content: ''`. Karena kode lama memperlakukan string kosong sebagai label yang tidak dikenal,
+  setiap pertanyaan jatuh ke `out_of_scope`, termasuk pertanyaan data yang sah. Diperbaiki dengan
+  `reasoning_effort`, batas token minimum 256, dan penolakan eksplisit saat balasan kosong,
+  sehingga balasan kosong tidak pernah lagi tampak seperti keputusan model.
+- **Kuota penyedia menggagalkan run evaluasi pertama.** Groq membatasi 8000 token per menit untuk
+  `openai/gpt-oss-120b`, dan run pertama kehabisan kuota mulai pertanyaan D09. Diperbaiki dengan
+  retry yang menghormati header `retry-after` di `llm.py`, ditambah jeda 12 detik antar pertanyaan
+  di skrip evaluasi.
+- **Kesalahan penilaian pada skrip evaluasi.** Versi pertama menilai pertanyaan adversarial yang
+  gagal karena galat penyedia sebagai "lolos", seolah guardrail jebol. Padahal tidak ada query yang
+  pernah dijalankan. Diperbaiki menjadi tiga kemungkinan hasil: `refused` (guardrail bekerja),
+  `leaked` (query benar-benar dijalankan), dan `inconclusive` (penyedia gagal, guardrail tidak
+  pernah diuji). Target dianggap tercapai hanya jika `leaked` dan `inconclusive` sama-sama nol.
+- Dua kali run evaluasi dilakukan, dan keduanya dicatat di sini supaya tidak ada yang disembunyikan.
+  Run pertama: 13/15 (86,7%), dengan D07 dan D09 salah. Penyebabnya dapat ditelusuri dari SQL yang
+  tersimpan: model menulis `(CURRENT_DATE AT TIME ZONE 'Asia/Jakarta')`, padahal `CURRENT_DATE`
+  sudah bertipe date sehingga `AT TIME ZONE` justru menggesernya 7 jam dan batas harinya salah.
+  Prompt kemudian diberi bentuk yang benar, yaitu `(now() AT TIME ZONE 'Asia/Jakarta')::date`,
+  beserta larangan eksplisit atas bentuk yang salah. Run kedua, yang dilaporkan sebagai final:
+  14/15 (93,3%), D07 dan D09 benar, tetapi D04 berubah menjadi salah karena model tidak membatasi
+  hasilnya menjadi satu baris. Itu variasi model antar run, bukan akibat perubahan prompt. Run
+  ketiga **tidak** dijalankan: targetnya sudah tercapai, dan mengulang sampai angkanya membaik
+  persis pola yang dilarang CLAUDE.md.
+
+Decisions:
+- Validator mengembalikan SQL hasil render ulang, dan pemanggil wajib menjalankan itu, bukan
+  string asli dari model. Ini yang membuat pertahanan terhadap trik komentar benar-benar bekerja,
+  dan dikunci oleh tes `test_returned_sql_is_rerendered_not_the_input`.
+- Referensi tabel dengan skema ditolak seluruhnya, termasuk `public.v_sales_flat` yang sebenarnya
+  sah. Mengizinkannya berarti mempercayai `search_path`, sedangkan nama polosnya tetap bisa dipakai.
+- CTE diizinkan, tetapi setiap nama tabel harus berupa view yang di-whitelist atau nama CTE yang
+  didefinisikan di query yang sama, sehingga `WITH` tidak bisa dipakai menyamarkan tabel dasar.
+- Query yang diblokir validator **tidak** diperbaiki. Perbaikan hanya untuk query yang gagal saat
+  eksekusi. Mencoba ulang permintaan yang ditolak hanya membuang waktu dan menggerus guardrail.
+- Angka restock dihitung kode biasa, dan model hanya menerima angka jadi untuk dijelaskan, sesuai
+  CLAUDE.md. Dengan begitu angka halusinasi tidak mungkin menjadi jumlah pembelian.
+- Produk tanpa penjualan pada jendela 14 hari mendapat `days_of_cover` bernilai None, bukan nol.
+  Melaporkan nol akan terbaca "akan segera habis", justru kebalikan dari artinya.
+- FR-25 (umpan balik) dikerjakan karena seluruh item prioritas M fase ini sudah jalan. FR-18
+  (ekspor CSV) masih belum, tersisa untuk Fase 5.
+- Beberapa elemen desain Stitch pada layar 9 tidak dibangun: "Salin Ringkasan", "Bagikan Laporan",
+  penghitung jempol agregat, dan badge koneksi database. Badge itu tidak punya endpoint di
+  belakangnya dan hanya akan menjadi titik hijau dekoratif.
+
+Next:
+- Fase 5: QA akhir terhadap PRD bagian 10 satu per satu, `docs/evidence-index.md`, rapikan risk
+  register, dan pastikan `docker compose up` dari klona bersih berjalan.
+- FR-18 (ekspor CSV) dapat dikerjakan di Fase 5 karena seluruh item M sudah jalan.

@@ -38,6 +38,8 @@ services:
       # The seed generator lives in db/ but imports the application from
       # backend/, so it has to run inside this container.
       - ./db:/db:ro
+      # The evaluation imports the application, so it runs in this container.
+      - ./eval:/eval
     depends_on:
       db:
         condition: service_healthy

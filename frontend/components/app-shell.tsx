@@ -40,14 +40,8 @@ const NAV: NavItem[] = [
   { href: "/stok", label: "Manajemen Stok", icon: IconStock, roles: ["owner", "cashier"] },
   { href: "/transaksi", label: "Riwayat Transaksi", icon: IconReceipt, roles: ["owner", "cashier"] },
   { href: "/laporan", label: "Laporan Penjualan", icon: IconReport, roles: ["owner"] },
-  { href: "/ai", label: "AI Assistant", icon: IconSparkle, roles: ["owner"], comingSoon: true },
-  {
-    href: "/restock",
-    label: "Rekomendasi Restock",
-    icon: IconRestock,
-    roles: ["owner"],
-    comingSoon: true,
-  },
+  { href: "/ai", label: "AI Assistant", icon: IconSparkle, roles: ["owner"] },
+  { href: "/restock", label: "Rekomendasi Restock", icon: IconRestock, roles: ["owner"] },
   { href: "/pengguna", label: "Manajemen Pengguna", icon: IconUsers, roles: ["owner"] },
 ];
 

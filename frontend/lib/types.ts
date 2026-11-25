@@ -131,6 +131,47 @@ export type Dashboard = {
   sales_last_30_days: SalesByPeriodRow[];
 };
 
+export type AskResponse = {
+  log_id: number;
+  status: "ok" | "blocked" | "error";
+  intent: "data_question" | "restock" | "out_of_scope";
+  answer: string;
+  sql: string | null;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  row_count: number;
+  chart: "bar" | "line" | "pie" | "none";
+  repaired: boolean;
+  notes: string[];
+  error: string | null;
+  latency_ms: number;
+};
+
+export type RestockItem = {
+  product_id: number;
+  sku: string;
+  product_name: string;
+  unit: string;
+  stock: number;
+  min_stock: number;
+  sold_last_period: number;
+  avg_daily_sales: number;
+  days_of_cover: number | null;
+  suggested_purchase: number;
+  urgency: "mendesak" | "perhatian" | "aman";
+  reason: string;
+};
+
+export type RestockReport = {
+  generated_for: string;
+  lookback_days: number;
+  target_days: number;
+  total_items: number;
+  urgent_items: number;
+  items: RestockItem[];
+  explanation: string | null;
+};
+
 /** Indonesian labels for the enumerations the API returns. */
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   cash: "Tunai",

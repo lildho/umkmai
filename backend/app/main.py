@@ -3,7 +3,7 @@
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, catalog, health, reports, sales, stock, users
+from app.api import ai, auth, catalog, health, reports, sales, stock, users
 from app.api.errors import register_error_handlers
 from app.core.config import get_settings
 
@@ -36,6 +36,7 @@ def create_app() -> FastAPI:
     api.include_router(sales.router)
     api.include_router(reports.router)
     api.include_router(users.router)
+    api.include_router(ai.router)
     app.include_router(api)
 
     return app

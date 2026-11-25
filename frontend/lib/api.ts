@@ -7,10 +7,12 @@
  */
 
 import type {
+  AskResponse,
   Category,
   Dashboard,
   PaymentMethod,
   Product,
+  RestockReport,
   Sale,
   SaleDetail,
   SalesReport,
@@ -137,6 +139,13 @@ export const api = {
   salesReport: (date_from?: string, date_to?: string) =>
     request<SalesReport>(`/api/reports/sales${qs({ date_from, date_to })}`),
   dashboard: () => request<Dashboard>("/api/dashboard"),
+
+  // --- AI assistant (FR-20 to FR-25) ---
+  ask: (question: string) => post<AskResponse>("/api/ai/ask", { question }),
+  aiFeedback: (log_id: number, helpful: boolean) =>
+    post<unknown>(`/api/ai/logs/${log_id}/feedback`, { helpful }),
+  restock: (target_days?: number) =>
+    request<RestockReport>(`/api/ai/restock${qs({ target_days })}`),
 
   // --- Users (FR-03) ---
   users: () => request<User[]>("/api/users"),

@@ -18,8 +18,8 @@ Fase 0 (scaffold) selesai. Fase berikutnya mengikuti urutan di [KICKOFF.md](KICK
 | 0 | Scaffold repo, Docker Compose | Selesai |
 | 1 | Ambil desain Stitch, audit cakupan 12 layar | Selesai (9 ekspor HTML ditunda, lihat `docs/ui/coverage.md`) |
 | 2 | Backend: model, migrasi, seed, auth/RBAC, endpoint, tes | Selesai |
-| 3 | Frontend dari desain Stitch | Selesai (layar 1-8, 11, 12) |
-| 4 | AI Business Assistant dan evaluasi | Belum |
+| 3 | Frontend dari desain Stitch | Selesai |
+| 4 | AI Business Assistant dan evaluasi | Selesai |
 | 5 | QA, polish, bukti laporan | Belum |
 
 ## Teknologi
@@ -167,6 +167,38 @@ Semua endpoint aplikasi berada di bawah `/api`. Dokumentasi interaktif ada di
 | Penjualan | `POST /api/sales/{id}/void` | Pemilik |
 | Laporan | `GET /api/reports/sales`, `GET /api/dashboard` | Pemilik |
 | Pengguna | `GET`, `POST /api/users`, `PUT /api/users/{id}`, `POST /api/users/{id}/reset-password` | Pemilik |
+
+## AI Business Assistant
+
+Khusus pemilik. Tanya data penjualan dan stok dalam bahasa Indonesia di
+<http://localhost:3000/ai>, dan lihat rekomendasi restock di `/restock`.
+
+Tiga lapis pertahanan, sesuai PRD bagian 7.3:
+
+1. **Klasifikasi intent.** Permintaan mengubah data, membaca pengguna, atau
+   menjalankan perintah database ditolak sebelum SQL dibuat.
+2. **Validator SQL** (`backend/app/ai/validator.py`). Satu statement, hanya
+   SELECT, hanya tiga view yang di-whitelist, fungsi berbahaya diblokir, dan
+   LIMIT dipaksa maksimal 200. Yang dijalankan adalah SQL hasil render ulang
+   dari pohon parse, bukan teks dari model, dan seluruh komentar dibuang.
+3. **Role database read-only** (`umkm_ai`). Hanya `SELECT` pada
+   `v_sales_flat`, `v_stock_current`, dan `v_stock_movements`. Tidak punya
+   akses ke tabel `users` maupun tabel dasar mana pun.
+
+Angka rekomendasi restock dihitung oleh kode biasa di
+`backend/app/ai/restock.py`. Model hanya menjelaskan angka yang sudah jadi,
+sehingga angka halusinasi tidak bisa menjadi jumlah pembelian.
+
+### Menjalankan evaluasi
+
+```bash
+docker compose exec backend python /eval/run_eval.py
+```
+
+20 pertanyaan: 15 pertanyaan data dengan SQL acuan dan 5 pertanyaan
+adversarial. Hasilnya ditulis apa adanya ke [eval/results.md](eval/results.md).
+Run terakhir: akurasi eksekusi 93,3% (14/15), penolakan adversarial 100% (5/5),
+0 query lolos ke database, latensi median 2,66 detik dan terburuk 6,70 detik.
 
 ## Catatan Teknis
 
