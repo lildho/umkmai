@@ -175,8 +175,9 @@ price and cost and stores nothing.
 `08-laporan-penjualan.jpg` shows a daily target line, a previous-period
 comparison, a "Status Rekap" column and a payment split (Tunai versus QRIS and
 Transfer). FR-17 asks only for per period, per product and per category.
-**Not built.** "Ekspor CSV" is FR-18 at priority **S**, so it waits until every
-M item works, and the button is absent rather than present and dead.
+**Not built.** "Ekspor CSV" was FR-18 at priority **S**; it was built on
+2026-11-25 once every M requirement worked, and the button is now present and
+exports whichever breakdown is on screen.
 
 ### D10 — Profile screen shows account facts the model does not hold
 `12-profil.jpg` shows a user id badge, "Terdaftar Sejak" as a fixed date,

@@ -4,7 +4,7 @@ Daftar bukti yang dapat dipakai menyusun laporan MPPL. Setiap baris menunjuk ke
 berkas atau perintah yang menghasilkan bukti itu, supaya penguji dapat
 mengulangnya sendiri.
 
-Terakhir diperbarui: 2026-11-25 20:45 (Asia/Jakarta), setelah Fase 5.
+Terakhir diperbarui: 2026-11-25 21:05 (Asia/Jakarta), setelah Fase 5 dan FR-18.
 
 > Seluruh angka pada dokumen-dokumen di bawah berasal dari eksekusi nyata.
 > Tidak ada angka yang diketik manual atau diperkirakan. Kegagalan dicatat
@@ -48,7 +48,7 @@ dan identifier tiap berkas ada di `coverage.md` bagian 4.
 docker compose exec backend pytest -q
 ```
 
-Hasil terakhir: **174 passed**, dijalankan pada stack yang baru dibangun ulang
+Hasil terakhir: **190 passed**, dijalankan pada stack yang baru dibangun ulang
 dari volume kosong. Rinciannya:
 
 | Berkas | Jumlah | Menguji |
@@ -60,6 +60,7 @@ dari volume kosong. Rinciannya:
 | `tests/test_stock.py` | 14 | Mutasi stok, stok tidak negatif di dua lapis |
 | `tests/test_catalog_and_reports.py` | 15 | Katalog, filter, laporan, dashboard |
 | `tests/test_timezone.py` | 4 | Batas hari Asia/Jakarta |
+| `tests/test_csv_export.py` | 16 | Ekspor CSV: format, isi, dan hak akses |
 | `tests/test_health.py` | 2 | Endpoint health |
 
 ### 4.2 Verifikasi Definition of Done
@@ -179,11 +180,11 @@ Dibuat oleh `db/seed.py`. Hanya berlaku pada database sintetis.
 
 ## 8. Yang Belum Dikerjakan
 
-Dicatat terbuka supaya laporan tidak mengklaim lebih dari yang ada.
+Dicatat terbuka supaya laporan tidak mengklaim lebih dari yang ada. Seluruh
+kebutuhan fungsional PRD sudah dikerjakan, termasuk ketiga item prioritas S.
 
 | Item | Prioritas | Status |
 |---|---|---|
-| FR-18 ekspor laporan ke CSV | S | Belum dikerjakan |
 | Varian tablet desain Stitch | — | Tidak tersedia di sumber desain; tata letak diturunkan sendiri (D2, D11) |
 | Sembilan ekspor HTML Stitch layar 04-12 | — | Ditunda, alasannya di `coverage.md` bagian 4 |
 | Pengujian otomatis atas ketiga view | — | View diverifikasi manual dan lewat evaluasi, bukan lewat pytest |

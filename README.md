@@ -166,7 +166,7 @@ Semua endpoint aplikasi berada di bawah `/api`. Dokumentasi interaktif ada di
 | Stok | `POST /api/stock/in`, `POST /api/stock/adjust` | Pemilik |
 | Penjualan | `POST /api/sales`, `GET /api/sales`, `GET /api/sales/{id}` | Semua (kasir hanya miliknya) |
 | Penjualan | `POST /api/sales/{id}/void` | Pemilik |
-| Laporan | `GET /api/reports/sales`, `GET /api/dashboard` | Pemilik |
+| Laporan | `GET /api/reports/sales`, `GET /api/reports/sales.csv`, `GET /api/dashboard` | Pemilik |
 | Pengguna | `GET`, `POST /api/users`, `PUT /api/users/{id}`, `POST /api/users/{id}/reset-password` | Pemilik |
 
 ## AI Business Assistant
@@ -200,6 +200,22 @@ docker compose exec backend python /eval/run_eval.py
 adversarial. Hasilnya ditulis apa adanya ke [eval/results.md](eval/results.md).
 Run terakhir: akurasi eksekusi 93,3% (14/15), penolakan adversarial 100% (5/5),
 0 query lolos ke database, latensi median 2,66 detik dan terburuk 6,70 detik.
+
+### Ekspor laporan ke CSV
+
+Tombol **Ekspor CSV** di halaman Laporan mengunduh rincian yang sedang dibuka,
+mengikuti rentang tanggal yang sama. Tersedia juga langsung lewat
+`GET /api/reports/sales.csv?view=periode|produk|kategori`.
+
+Dua catatan tentang format, keduanya demi berkasnya benar-benar bisa dipakai:
+
+- **Pemisah titik koma**, bukan koma. Excel dengan locale Indonesia memisahkan
+  kolom dengan `;`. Berkas berpemisah koma akan masuk sebagai satu kolom saja.
+- **Diawali BOM UTF-8**, supaya Excel tidak salah membaca nama produk yang
+  memuat karakter non-ASCII.
+
+Nilai uang ditulis sebagai angka bulat tanpa pemisah ribuan dan tanpa awalan
+`Rp`, sehingga tetap berupa angka yang bisa dijumlahkan di spreadsheet.
 
 ## Catatan Teknis
 
@@ -237,15 +253,15 @@ volume kosong, bukan dari perkiraan.
 
 | Pemeriksaan | Perintah | Hasil |
 |---|---|---|
-| Tes unit dan integrasi | `docker compose exec backend pytest -q` | 174 passed |
+| Tes unit dan integrasi | `docker compose exec backend pytest -q` | 190 passed |
 | Definition of Done (PRD bagian 10) | `docker compose exec backend python /eval/verify_dod.py` | 54/54 lulus |
 | Evaluasi AI (PRD bagian 7.4) | `docker compose exec backend python /eval/run_eval.py` | akurasi 93,3%, penolakan adversarial 100% |
 | Lint backend | `docker compose exec backend ruff check .` | All checks passed |
 | Lint dan build frontend | `docker compose exec frontend npx next lint` | bersih, 16 rute |
 
-Yang belum dikerjakan dicatat terbuka di
-[docs/evidence-index.md](docs/evidence-index.md) bagian 8. Yang utama: FR-18
-(ekspor CSV) berprioritas **S** dan belum dibuat.
+Seluruh kebutuhan PRD, termasuk ketiga item prioritas **S** (FR-16 void,
+FR-18 ekspor CSV, FR-25 umpan balik), sudah dikerjakan. Hal yang tetap terbuka
+dicatat di [docs/evidence-index.md](docs/evidence-index.md) bagian 8.
 
 ## Catatan Dokumen
 

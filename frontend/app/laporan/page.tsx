@@ -3,8 +3,9 @@
 import * as React from "react";
 
 import { AppShell } from "@/components/app-shell";
-import { IconMoney, IconReceipt, IconTrending } from "@/components/icons";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { IconDownload, IconMoney, IconReceipt, IconTrending } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Alert, EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import {
@@ -18,18 +19,25 @@ import type { SalesReport } from "@/lib/types";
 
 type Tab = "period" | "product" | "category";
 
+/** The export endpoint names its breakdowns in Indonesian. */
+const EXPORT_VIEW: Record<Tab, string> = {
+  period: "periode",
+  product: "produk",
+  category: "kategori",
+};
+
 /**
  * Screen 8 — Laporan penjualan (FR-17). Owner only.
  *
  * Layout follows docs/ui/stitch/08-laporan-penjualan.jpg: date range, three
  * tabs, KPI cards, a daily bar chart, then the table for the chosen tab.
  *
- * Not built, and recorded in docs/ui/coverage.md:
- * - "Ekspor CSV", which is FR-18 at priority S and so waits until every M item
- *   works;
- * - the daily target line, the previous-period comparison and the "Status
- *   Rekap" column, none of which the PRD defines;
- * - the payment split columns, which FR-17 does not ask for.
+ * "Ekspor CSV" is FR-18 at priority S, built once every M requirement worked.
+ * It exports whichever breakdown is on screen, over the same date range.
+ *
+ * Not built, and recorded in docs/ui/coverage.md: the daily target line, the
+ * previous-period comparison and the "Status Rekap" column, none of which the
+ * PRD defines, and the payment split columns, which FR-17 does not ask for.
  */
 export default function ReportsPage() {
   const [report, setReport] = React.useState<SalesReport | null>(null);
@@ -37,6 +45,8 @@ export default function ReportsPage() {
   const [tab, setTab] = React.useState<Tab>("period");
   const [dateFrom, setDateFrom] = React.useState(isoDaysAgo(29));
   const [dateTo, setDateTo] = React.useState(isoToday());
+  const [exporting, setExporting] = React.useState(false);
+  const [exportError, setExportError] = React.useState<string | null>(null);
 
   const load = React.useCallback(async () => {
     setError(null);
@@ -51,6 +61,19 @@ export default function ReportsPage() {
     void load();
   }, [load]);
 
+  /** Export the breakdown currently on screen, over the same date range. */
+  async function handleExport() {
+    setExportError(null);
+    setExporting(true);
+    try {
+      await api.exportSalesCsv(EXPORT_VIEW[tab], dateFrom, dateTo);
+    } catch (caught) {
+      setExportError(caught instanceof Error ? caught.message : "Gagal mengekspor laporan.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const maxRevenue = Math.max(...(report?.by_period.map((row) => row.revenue) ?? [0]), 1);
   const averageTicket =
     report && report.total_transactions > 0
@@ -60,13 +83,25 @@ export default function ReportsPage() {
   return (
     <AppShell title="Laporan Penjualan">
       <div className="flex w-full flex-col gap-6">
-        <div className="flex flex-col gap-1 rounded-xl bg-surface-lowest p-6 shadow-sm">
-          <h2 className="text-headline-lg text-foreground">Laporan Penjualan</h2>
-          <p className="text-body-md text-secondary">
-            Analisis omzet per periode, per produk, dan per kategori. Transaksi yang dibatalkan
-            tidak dihitung.
-          </p>
+        <div className="flex flex-col justify-between gap-4 rounded-xl bg-surface-lowest p-6 shadow-sm md:flex-row md:items-center">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-headline-lg text-foreground">Laporan Penjualan</h2>
+            <p className="text-body-md text-secondary">
+              Analisis omzet per periode, per produk, dan per kategori. Transaksi yang dibatalkan
+              tidak dihitung.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            disabled={exporting || !report}
+            onClick={() => void handleExport()}
+          >
+            <IconDownload className="h-4 w-4" />
+            {exporting ? "Menyiapkan..." : "Ekspor CSV"}
+          </Button>
         </div>
+
+        {exportError ? <Alert>{exportError}</Alert> : null}
 
         <div className="flex flex-col justify-between gap-4 rounded-xl bg-surface-lowest p-4 shadow-sm lg:flex-row lg:items-center">
           <div className="flex flex-wrap items-end gap-3">

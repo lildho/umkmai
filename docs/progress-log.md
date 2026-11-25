@@ -718,3 +718,59 @@ Next:
 - Jika masih ada waktu, FR-18 (ekspor CSV) adalah satu-satunya kebutuhan PRD yang tersisa, dan
   prioritasnya S.
 - Untuk demo, siapkan mitigasi R2 lebih dulu: rekaman cadangan atau API key kedua.
+
+## 2026-11-25 21:05 (Asia/Jakarta)
+
+Planned:
+- Mengerjakan FR-18, ekspor laporan penjualan ke CSV. Prioritas S, dan seluruh item M sudah jalan
+  sehingga boleh dikerjakan sesuai CLAUDE.md.
+
+Done:
+- `app/services/csv_export.py`: perender CSV untuk ketiga rincian laporan (periode, produk,
+  kategori). Berkas diawali blok header yang menyebutkan periode, total omzet, jumlah transaksi,
+  laba kotor, dan catatan bahwa transaksi dibatalkan tidak dihitung.
+- `GET /api/reports/sales.csv` dengan parameter `view`, `date_from`, dan `date_to`. Khusus pemilik,
+  sama seperti laporan yang diekspornya.
+- Tombol **Ekspor CSV** di halaman Laporan. Mengekspor rincian yang sedang dibuka, mengikuti
+  rentang tanggal yang sama, sehingga isi berkas cocok dengan yang terlihat di layar.
+- `downloadCsv()` di `lib/api.ts`: mengambil berkas dengan cookie sesi lalu menyerahkannya sebagai
+  unduhan, bukan tautan langsung, supaya galat tetap bisa ditampilkan ke pengguna.
+- 16 tes baru di `tests/test_csv_export.py`.
+
+Verified (hasil nyata):
+- `pytest -q`: **190 passed** (naik dari 174).
+- `ruff check .`: All checks passed. `next lint`: No ESLint warnings or errors. `next build` sukses.
+- `verify_dod.py`: **54/54 pemeriksaan tetap lulus** setelah perubahan.
+- Diuji langsung lewat HTTP pada data seed:
+  `content-type: text/csv; charset=utf-8`,
+  `content-disposition: attachment; filename="laporan-penjualan-produk-2026-10-27-sampai-2026-11-25.csv"`,
+  `access-control-expose-headers: Content-Disposition`.
+  Tiga byte pertama berkas adalah `efbbbf`, yaitu BOM UTF-8.
+  Kasir mendapat HTTP 403.
+
+Blocked / issues:
+- Backend sempat gagal start dengan `ImportError: cannot import name 'SalesReport' from
+  'app.schemas.reports'`. Saya mengimpor nama kelas yang salah: skema laporan bernama
+  `SalesReportOut`, bukan `SalesReport`. Terdeteksi karena `/health` tidak merespons sama sekali
+  setelah restart, lalu terbaca jelas di log kontainer. Diperbaiki.
+
+Decisions:
+- **Pemisah titik koma, bukan koma.** Excel dengan locale Indonesia memisahkan kolom dengan `;`,
+  sehingga berkas berpemisah koma akan masuk sebagai satu kolom saja dan ekspor menjadi tidak
+  berguna bagi orang yang dituju. Google Sheets tetap membaca titik koma dengan benar, jadi tidak
+  ada yang dikorbankan. Keputusan ini dicatat di README karena menyimpang dari RFC 4180.
+- **Berkas diawali BOM UTF-8.** Tanpa itu Excel membaca berkas sebagai codepage lama dan nama
+  produk non-ASCII menjadi rusak.
+- **Nilai uang ditulis sebagai angka bulat polos**, tanpa pemisah ribuan dan tanpa awalan `Rp`.
+  Menulis "Rp 1.250.000" akan membuat setiap angka menjadi teks dan merusak rumus apa pun yang
+  ditulis pemilik di atas berkas itu. Ada tes khusus yang mengunci perilaku ini.
+- Nama kolom dan isi header memakai bahasa Indonesia, konsisten dengan NFR-03.
+- Ekspor mengikuti tab yang sedang dibuka, bukan selalu mengekspor ketiganya. Dengan begitu isi
+  berkas sama dengan yang dilihat pemilik saat menekan tombol.
+- `view` yang tidak dikenal dijawab 422, bukan diam-diam diekspor sebagai rincian default.
+
+Next:
+- Seluruh kebutuhan fungsional PRD selesai, termasuk ketiga item prioritas S: FR-16 (void),
+  FR-18 (ekspor CSV), dan FR-25 (umpan balik).
+- Yang tersisa bukan pekerjaan kode: siapkan mitigasi R2 sebelum demo, yaitu rekaman cadangan atau
+  API key kedua, karena kuota penyedia sudah pernah menggagalkan satu run evaluasi.

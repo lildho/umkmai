@@ -91,6 +91,37 @@ const post = <T>(path: string, body?: unknown) =>
 const put = <T>(path: string, body: unknown) =>
   request<T>(path, { method: "PUT", body: JSON.stringify(body) });
 
+/** Fetch a file export and hand it to the browser as a download. */
+export async function downloadCsv(path: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      credentials: "include",
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "Tidak dapat terhubung ke server. Periksa koneksi Anda.");
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, await readError(response));
+  }
+
+  // The server names the file; fall back only if the header is unreadable.
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename="?([^"]+)"?/.exec(disposition);
+  const filename = match?.[1] ?? "laporan-penjualan.csv";
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export const api = {
   // --- Auth (FR-01) ---
   login: (email: string, password: string) =>
@@ -138,6 +169,8 @@ export const api = {
   // --- Reports (FR-17, FR-19) ---
   salesReport: (date_from?: string, date_to?: string) =>
     request<SalesReport>(`/api/reports/sales${qs({ date_from, date_to })}`),
+  exportSalesCsv: (view: string, date_from?: string, date_to?: string) =>
+    downloadCsv(`/api/reports/sales.csv${qs({ view, date_from, date_to })}`),
   dashboard: () => request<Dashboard>("/api/dashboard"),
 
   // --- AI assistant (FR-20 to FR-25) ---
