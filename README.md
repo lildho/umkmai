@@ -11,7 +11,8 @@ bahasa Indonesia. Kebutuhan lengkap ada di [PRD.md](PRD.md).
 
 ## Status
 
-Fase 0 (scaffold) selesai. Fase berikutnya mengikuti urutan di [KICKOFF.md](KICKOFF.md).
+Seluruh enam fase di [KICKOFF.md](KICKOFF.md) selesai. Status verifikasi terakhir dan
+daftar bukti ada di [docs/evidence-index.md](docs/evidence-index.md).
 
 | Fase | Isi | Status |
 |---|---|---|
@@ -20,7 +21,7 @@ Fase 0 (scaffold) selesai. Fase berikutnya mengikuti urutan di [KICKOFF.md](KICK
 | 2 | Backend: model, migrasi, seed, auth/RBAC, endpoint, tes | Selesai |
 | 3 | Frontend dari desain Stitch | Selesai |
 | 4 | AI Business Assistant dan evaluasi | Selesai |
-| 5 | QA, polish, bukti laporan | Belum |
+| 5 | QA, polish, bukti laporan | Selesai |
 
 ## Teknologi
 
@@ -229,6 +230,23 @@ eval/       questions.yaml, skrip run_eval, results.md
 docs/       progress-log.md, risk-register.md, ui/ (ekspor Stitch, coverage, design tokens)
 ```
 
+## Status Verifikasi
+
+Angka di bawah berasal dari eksekusi nyata pada stack yang dibangun ulang dari
+volume kosong, bukan dari perkiraan.
+
+| Pemeriksaan | Perintah | Hasil |
+|---|---|---|
+| Tes unit dan integrasi | `docker compose exec backend pytest -q` | 174 passed |
+| Definition of Done (PRD bagian 10) | `docker compose exec backend python /eval/verify_dod.py` | 54/54 lulus |
+| Evaluasi AI (PRD bagian 7.4) | `docker compose exec backend python /eval/run_eval.py` | akurasi 93,3%, penolakan adversarial 100% |
+| Lint backend | `docker compose exec backend ruff check .` | All checks passed |
+| Lint dan build frontend | `docker compose exec frontend npx next lint` | bersih, 16 rute |
+
+Yang belum dikerjakan dicatat terbuka di
+[docs/evidence-index.md](docs/evidence-index.md) bagian 8. Yang utama: FR-18
+(ekspor CSV) berprioritas **S** dan belum dibuat.
+
 ## Catatan Dokumen
 
 - [PRD.md](PRD.md) adalah sumber kebenaran untuk **perilaku** sistem.
@@ -236,3 +254,4 @@ docs/       progress-log.md, risk-register.md, ui/ (ekspor Stitch, coverage, des
 - [CLAUDE.md](CLAUDE.md) berisi aturan kerja pengembangan.
 - [docs/progress-log.md](docs/progress-log.md) dan [docs/risk-register.md](docs/risk-register.md)
   diisi sepanjang pengerjaan sebagai bukti untuk laporan.
+- [docs/evidence-index.md](docs/evidence-index.md) adalah indeks seluruh bukti untuk laporan.

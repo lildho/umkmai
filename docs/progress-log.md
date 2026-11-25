@@ -639,3 +639,82 @@ Next:
 - Fase 5: QA akhir terhadap PRD bagian 10 satu per satu, `docs/evidence-index.md`, rapikan risk
   register, dan pastikan `docker compose up` dari klona bersih berjalan.
 - FR-18 (ekspor CSV) dapat dikerjakan di Fase 5 karena seluruh item M sudah jalan.
+
+## 2026-11-25 20:45 (Asia/Jakarta)
+
+Planned:
+- Fase 5: QA akhir terhadap PRD bagian 10 satu per satu, perbaiki bug yang ditemukan, pastikan
+  `docker compose up` dari klona bersih berjalan, rapikan risk register dan progress log, lalu
+  buat `docs/evidence-index.md`.
+
+Done:
+- Menulis `eval/verify_dod.py`, pemeriksa Definition of Done yang menguji **seluruh kebutuhan
+  prioritas M lewat HTTP API** pada sistem yang berjalan, bukan lewat unit test. Cakupannya FR-01
+  sampai FR-25 ditambah NFR-06, total 54 pemeriksaan. Skrip hanya membaca, kecuali satu produk
+  percobaan yang dibuat lalu dinonaktifkan kembali beserta dua mutasi stoknya.
+- Menulis `docs/evidence-index.md`: indeks seluruh bukti untuk laporan, lengkap dengan perintah
+  untuk mengulang tiap pengukuran, jumlah tes per berkas, temuan penting untuk bagian pembahasan,
+  dan daftar terbuka hal yang belum dikerjakan.
+- Menutup risk register: status akhir untuk keempat belas risiko, ditambah bagian penjelasan
+  mengapa R2 sengaja dibiarkan terbuka dan mengapa R14 berstatus occurred.
+- Memperbarui README dengan tabel status verifikasi dan penunjuk ke indeks bukti.
+
+Verified (hasil nyata):
+- `eval/verify_dod.py`: **54/54 pemeriksaan lulus**, dijalankan dua kali. Sekali pada stack yang
+  sedang berjalan, lalu sekali lagi pada stack yang baru dibangun ulang dari volume kosong.
+- `pytest -q`: **174 passed** pada stack hasil pembangunan ulang.
+- `ruff check .`: All checks passed. `next lint`: No ESLint warnings or errors. `next build`:
+  16 rute.
+- **Jalur klona bersih akhirnya diverifikasi penuh**, menutup utang yang terbuka sejak Fase 0.
+  Dari `docker compose down -v` sampai sistem siap pakai:
+  1. `01-ai-role.sh` berjalan otomatis: `role umkm_ai created with no table privileges`
+  2. Kedua migrasi Alembic berjalan
+  3. Grant `SELECT` hanya pada `v_sales_flat`, `v_stock_current`, `v_stock_movements`
+  4. Seed menghasilkan 2 pengguna, 4 kategori, 30 produk, 1838 transaksi
+  5. `/health` membalas `"database":"ok"`, frontend membalas HTTP 200
+  6. Verifikasi DoD 54/54 dan pytest 174 passed pada stack baru itu
+
+Penelusuran Definition of Done (PRD bagian 10), satu per satu:
+
+| Kriteria | Status | Bukti |
+|---|---|---|
+| Semua kebutuhan prioritas M berjalan di Docker Compose | LULUS | `verify_dod.py` 54/54, dijalankan pada stack hasil `down -v` lalu `up --build` |
+| Hak akses terbukti lewat pengujian: kasir ditolak di endpoint pemilik | LULUS | 34 tes di `test_rbac.py`, ditambah pemeriksaan 10 endpoint pemilik di `verify_dod.py` yang seluruhnya menjawab 403 |
+| Stok tidak pernah negatif dan transaksi atomik (diuji) | LULUS | `test_sales.py` dan `test_stock.py`; check constraint database diuji langsung lewat raw UPDATE; `verify_dod.py` memverifikasi stok tidak berubah setelah transaksi ditolak |
+| Validator SQL AI lulus pengujian unit untuk kasus berbahaya | LULUS | 65 tes di `test_ai_validator.py`, mencakup seluruh kasus yang disebut CLAUDE.md ditambah tiga muatan eksploitasi nyata sebagai tes regresi |
+| Evaluasi 20 pertanyaan dijalankan dan hasilnya tersimpan | LULUS | `eval/results.md`, akurasi 93,3% dan penolakan adversarial 100% |
+| README berisi cara menjalankan, akun demo, dan catatan data sintetis | LULUS | README bagian Cara Menjalankan, Akun Demo, dan peringatan data sintetis di bagian atas |
+| `docs/progress-log.md` dan `docs/risk-register.md` terisi | LULUS | 9 entri progress log, 14 risiko dengan status akhir |
+
+Blocked / issues:
+- Tidak ada kegagalan baru pada fase ini. Seluruh 54 pemeriksaan DoD lulus pada percobaan pertama,
+  sehingga tidak ada bug yang perlu diperbaiki di Fase 5.
+- Jumlah tes per berkas yang saya tulis pertama kali di `evidence-index.md` meleset untuk tiga
+  berkas, karena diperkirakan dan bukan dihitung. Diperbaiki memakai keluaran
+  `pytest --collect-only`, dan kini totalnya cocok persis 174.
+- **FR-18 (ekspor laporan ke CSV) tetap belum dikerjakan.** Prioritasnya S, dan seluruh item M
+  memang sudah jalan sehingga secara aturan boleh dikerjakan. Saya memilih tidak mengerjakannya
+  pada fase ini karena lingkup Fase 5 di KICKOFF adalah QA dan bukti, bukan menambah fitur.
+  Dicatat terbuka di `evidence-index.md` bagian 8 supaya laporan tidak mengklaim lebih.
+- R2 dibiarkan terbuka dengan sengaja. Kuota penyedia sudah terbukti menggagalkan satu run
+  evaluasi, sementara mitigasi yang dijanjikan PRD, yaitu rekaman demo dan API key cadangan,
+  belum disiapkan. Retry otomatis hanya menahan gangguan singkat, bukan pemadaman.
+
+Decisions:
+- `verify_dod.py` diletakkan di `eval/`, bukan di direktori baru. Layout di CLAUDE.md sudah tetap,
+  dan memeriksa Definition of Done masih tergolong evaluasi sistem, sehingga tidak perlu menambah
+  direktori di luar struktur yang disepakati.
+- Verifikasi DoD dibuat terpisah dari pytest dan memakai HTTP API. Suite pytest berjalan di
+  database tes yang terisolasi, sehingga ia membuktikan kode benar tetapi bukan membuktikan sistem
+  yang ter-deploy benar. Keduanya diperlukan dan menjawab pertanyaan yang berbeda.
+- Evaluasi AI tidak dijalankan ulang setelah pembangunan ulang. `eval/results.md` sudah memuat run
+  nyata yang tercatat, dan mengulang hanya akan menghasilkan angka berbeda tanpa menambah bukti.
+  Hal ini dinyatakan terbuka di indeks bukti.
+- Risiko tidak dipaksa berstatus mitigated supaya tabelnya terlihat rapi. R2 tetap open dan R14
+  tetap occurred, karena memang itu keadaannya.
+
+Next:
+- Proyek siap untuk penyusunan laporan. Bahan utamanya ada di `docs/evidence-index.md`.
+- Jika masih ada waktu, FR-18 (ekspor CSV) adalah satu-satunya kebutuhan PRD yang tersisa, dan
+  prioritasnya S.
+- Untuk demo, siapkan mitigasi R2 lebih dulu: rekaman cadangan atau API key kedua.
