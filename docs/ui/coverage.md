@@ -212,3 +212,18 @@ same reason. Both are derived in the same visual language, not taken from Stitch
 | 10 | Rekomendasi restock | `/restock` | Phase 4. Shown disabled in the menu. |
 | 11 | Manajemen pengguna | `/pengguna` | Built |
 | 12 | Profil dan ganti password | `/profil` | Built |
+
+### D12 — Foto menu diambil dari Unsplash, bukan dari Stitch
+
+Ekspor Stitch tidak menyertakan gambar produk sama sekali: kartu kasir dan
+daftar produk hanya berisi teks. Gambar menu ditambahkan karena diminta, dan
+sumbernya adalah foto Unsplash (lisensi Unsplash: bebas dipakai, atribusi tidak
+diwajibkan). Tiga belas jenis makanan dan minuman, masing-masing empat foto,
+dipilih dari nama produk lewat aturan kata kunci di
+`frontend/components/food-image.tsx`.
+
+Tabel `products` pada PRD bagian 6 tidak punya kolom gambar, sehingga
+pencocokan dilakukan dari nama produk dan model data tetap utuh. Foto dimuat
+langsung dari `images.unsplash.com`, jadi grid kasir membutuhkan jaringan; bila
+sebuah foto gagal dimuat, kartu jatuh ke blok warna dengan inisial produk
+sehingga layar kasir tidak menampilkan ikon gambar rusak.

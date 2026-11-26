@@ -219,6 +219,7 @@ export default function ProductsPage() {
                               name={product.name}
                               category={product.category_name}
                               rounded="rounded-lg"
+                              width={120}
                               className="h-11 w-11 shrink-0 transition-transform duration-300 ease-smooth hover:scale-110"
                             />
                             <span

@@ -284,3 +284,12 @@ dicatat di [docs/evidence-index.md](docs/evidence-index.md) bagian 8.
 - [docs/progress-log.md](docs/progress-log.md) dan [docs/risk-register.md](docs/risk-register.md)
   diisi sepanjang pengerjaan sebagai bukti untuk laporan.
 - [docs/evidence-index.md](docs/evidence-index.md) adalah indeks seluruh bukti untuk laporan.
+
+## Kredit Gambar
+
+Foto makanan dan minuman pada layar kasir dan daftar produk berasal dari
+[Unsplash](https://unsplash.com) dan dimuat langsung dari `images.unsplash.com`.
+Lisensi Unsplash membebaskan penggunaan tanpa izin dan tanpa kewajiban
+atribusi; kredit ini dicantumkan sebagai praktik yang baik. Daftar foto yang
+dipakai ada di `frontend/components/food-image.tsx`. Data produk itu sendiri
+tetap sintetis seperti dijelaskan di atas.

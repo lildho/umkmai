@@ -897,3 +897,47 @@ Decisions:
 
 Next:
 - Tidak ada pekerjaan kode yang tersisa. Mitigasi R2 tetap perlu disiapkan sebelum demo.
+
+## 2026-11-26 08:36 (Asia/Jakarta)
+Planned: Mengganti ilustrasi SVG buatan sendiri pada menu dengan foto makanan
+dan minuman sungguhan dari Unsplash, sesuai permintaan pengguna.
+
+Done:
+- Mengambil ID foto dari halaman pencarian Unsplash untuk tiga belas jenis
+  makanan dan minuman, empat foto per jenis, lalu memverifikasi seluruhnya
+  dengan permintaan HTTP: 52 dari 52 menjawab 200 dengan tipe `image/jpeg`.
+  Tidak ada ID yang dikarang.
+- Menulis ulang `frontend/components/food-image.tsx`: aturan kata kunci yang
+  lama tetap dipakai, tetapi sekarang memilih kumpulan foto, bukan varian SVG.
+  Foto per produk ditentukan dengan hash nama produk, sehingga satu produk
+  selalu menampilkan foto yang sama sementara grid tetap beragam.
+- Lebar foto mengikuti ukuran tampil: 400px untuk kartu kasir, 120px untuk
+  thumbnail daftar produk.
+- Blok warna dengan inisial produk dipakai sebagai cadangan saat foto gagal
+  dimuat, jadi layar kasir tidak pernah menampilkan ikon gambar rusak.
+
+Verified (hasil nyata):
+- `npx next lint`: No ESLint warnings or errors.
+- `npx tsc --noEmit`: lulus tanpa galat.
+- Build produksi di dalam kontainer sukses, server siap dalam 972 ms.
+- Dicek langsung di browser pada 1440x900: `/pos` memuat 29 foto Unsplash dengan
+  0 gagal, `/produk` memuat 33 dengan 0 gagal. Foto yang masih "pending" adalah
+  gambar di luar layar yang memang `loading="lazy"`.
+- Foto cocok dengan nama produk: Ayam Geprek menampilkan ayam goreng, Bakmi
+  Ayam Jamur menampilkan semangkuk mi, Cappuccino Panas menampilkan kopi.
+
+Blocked / issues:
+- Tidak ada. Perlu dicatat bahwa layar kasir kini membutuhkan jaringan untuk
+  menampilkan foto. Risiko ini diterima pengguna secara sadar; cadangan blok
+  warna membuat tampilan tetap rapi saat jaringan mati.
+
+Decisions:
+- Memakai `<img>` biasa, bukan `next/image`, supaya permintaan langsung ke CDN
+  Unsplash tanpa melewati server Next dan tanpa perlu mengatur `remotePatterns`.
+- Pencocokan tetap lewat nama produk, bukan kolom database, sehingga model data
+  PRD bagian 6 tidak berubah.
+- Kredit Unsplash dicantumkan di README meskipun lisensinya tidak mewajibkan.
+
+Next:
+- Tidak ada pekerjaan kode yang tersisa. Mitigasi R2 tetap perlu disiapkan
+  sebelum demo.
