@@ -214,3 +214,28 @@ There is no tablet or mobile variant in the Stitch project. PRD NFR-03 requires 
 responsive for laptop and tablet, and PRD section 9 requires the cashier screen to be
 touch-friendly for tablets, so those breakpoints must be derived in phase 3 from the existing
 visual language. Recorded as a gap in `coverage.md`.
+
+## 8. Penyesuaian setelah implementasi (2026-11-26)
+
+Dua hal diubah dari nilai Stitch, keduanya disengaja dan dicatat di sini supaya
+tidak terbaca sebagai penyimpangan yang tidak sadar.
+
+**Skala teks baca dinaikkan satu tingkat.** Ekspor Stitch menaruh `body-md` di
+14px, yang terasa sempit untuk tabel panjang dan formulir yang mengisi sebagian
+besar aplikasi ini. Nilai yang dipakai sekarang:
+
+| Peran | Stitch | Dipakai |
+|---|---|---|
+| `body-md` | 14px / 20px | 15px / 24px |
+| `body-sm` | 12px / 16px | 13px / 20px |
+| `numeric-table` | 14px / 20px | 15px / 22px |
+| `headline-lg` | 20px / 28px | 22px / 30px |
+| `numeric-stat` | 28px / 36px | 30px / 38px |
+
+Keluarga huruf, nama peran, dan bobotnya tidak berubah, sehingga maksud
+desainnya tetap terjaga.
+
+**Token gerak ditambahkan.** Stitch tidak mendefinisikan animasi sama sekali.
+Ditambahkan satu kurva easing `cubic-bezier(0.22, 1, 0.36, 1)` dan tiga durasi
+(120ms, 200ms, 320ms), supaya seluruh gerakan di aplikasi punya karakter sama.
+Seluruh animasi dimatikan saat `prefers-reduced-motion: reduce`.

@@ -160,7 +160,7 @@ export default function ReportsPage() {
         ) : (
           <>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+              <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
                     Total Omzet
@@ -174,7 +174,7 @@ export default function ReportsPage() {
                 </p>
               </article>
 
-              <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+              <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
                     Transaksi Selesai
@@ -191,7 +191,7 @@ export default function ReportsPage() {
                 </p>
               </article>
 
-              <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+              <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
                     Laba Kotor
@@ -208,7 +208,7 @@ export default function ReportsPage() {
                 </p>
               </article>
 
-              <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+              <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
                 <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
                   Item Terjual
                 </h3>
@@ -249,7 +249,7 @@ export default function ReportsPage() {
                           {formatRupiah(row.revenue)}
                         </span>
                         <div
-                          className="w-full rounded-t bg-primary-container/70 transition-colors group-hover:bg-primary-container"
+                          className="w-full rounded-t bg-primary-container/70 transition-all duration-500 ease-smooth group-hover:bg-primary-container"
                           style={{ height: `${Math.max(2, (row.revenue / maxRevenue) * 100)}%` }}
                         />
                         <span className="whitespace-nowrap text-label-sm text-secondary">
@@ -276,7 +276,7 @@ export default function ReportsPage() {
                         </thead>
                         <tbody className="divide-y divide-surface-low text-body-md">
                           {report.by_period.map((row) => (
-                            <tr key={row.day} className="transition-colors hover:bg-surface-low/40">
+                            <tr key={row.day} className="transition-colors duration-200 hover:bg-surface-low">
                               <td className="px-4 py-4 text-foreground">{formatHari(row.day)}</td>
                               <td className="numeric px-4 py-4 text-right text-numeric-table">
                                 {formatNumber(row.transactions)}
@@ -310,7 +310,7 @@ export default function ReportsPage() {
                           {report.by_product.map((row) => (
                             <tr
                               key={row.product_id}
-                              className="transition-colors hover:bg-surface-low/40"
+                              className="transition-colors duration-200 hover:bg-surface-low"
                             >
                               <td className="px-4 py-4 text-headline-sm text-foreground">
                                 {row.product_name}
@@ -350,7 +350,7 @@ export default function ReportsPage() {
                             return (
                               <tr
                                 key={`${row.category_id ?? "none"}`}
-                                className="transition-colors hover:bg-surface-low/40"
+                                className="transition-colors duration-200 hover:bg-surface-low"
                               >
                                 <td className="px-4 py-4 text-headline-sm text-foreground">
                                   {row.category_name}

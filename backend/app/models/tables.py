@@ -116,6 +116,7 @@ class StockMovement(Base):
     )
 
     product: Mapped["Product"] = relationship()
+    user: Mapped["User | None"] = relationship()
 
     __table_args__ = (
         CheckConstraint(

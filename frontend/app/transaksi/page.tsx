@@ -65,7 +65,7 @@ export default function TransactionsPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-          <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+          <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
             <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
               Omzet Periode Ini
             </h3>
@@ -74,7 +74,7 @@ export default function TransactionsPage() {
             </p>
             <p className="mt-1 text-body-sm text-secondary">Tidak termasuk transaksi dibatalkan</p>
           </article>
-          <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+          <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
             <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
               Transaksi Selesai
             </h3>
@@ -82,7 +82,7 @@ export default function TransactionsPage() {
               {formatNumber(completed.length)}
             </p>
           </article>
-          <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+          <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
             <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
               Dibatalkan
             </h3>
@@ -130,7 +130,7 @@ export default function TransactionsPage() {
         {error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : !sales ? (
-          <LoadingState />
+          <LoadingState variant="table" />
         ) : visible.length === 0 ? (
           <EmptyState
             title="Belum ada transaksi pada periode ini"

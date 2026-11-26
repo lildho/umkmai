@@ -4,16 +4,19 @@ import { type VariantProps, cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.99]",
+  "group/btn relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg font-semibold transition-all duration-200 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] active:duration-75",
   {
     variants: {
       variant: {
         // The Stitch design uses primary-container for filled buttons and the
         // darker primary as the hover state.
-        default: "bg-primary-container text-primary-foreground shadow-sm hover:bg-primary",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline: "border border-border bg-surface-lowest text-foreground shadow-sm hover:bg-surface-low",
-        secondary: "bg-surface-container text-foreground hover:bg-surface-high",
+        default:
+          "bg-primary-container text-primary-foreground shadow-sm hover:bg-primary hover:shadow-lift hover:-translate-y-0.5",
+        destructive:
+          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:shadow-lift hover:-translate-y-0.5",
+        outline:
+          "border border-border bg-surface-lowest text-foreground shadow-sm hover:-translate-y-0.5 hover:border-primary-container hover:bg-surface-low hover:text-primary-container hover:shadow-lift",
+        secondary: "bg-surface-container text-foreground hover:-translate-y-0.5 hover:bg-surface-high",
         ghost: "text-secondary hover:bg-surface-low hover:text-foreground",
         link: "text-primary-container underline-offset-4 hover:underline",
       },

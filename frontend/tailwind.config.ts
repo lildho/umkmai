@@ -101,38 +101,52 @@ const config: Config = {
       },
       // The 13 named type roles from the Stitch config. They differ only in
       // size, line height, letter spacing and weight; the family is shared.
+      // The Stitch roles, with the reading sizes raised one step. The export
+      // put body text at 14px, which is cramped for the long tables and forms
+      // this app is mostly made of, so body and table figures move to 15px and
+      // line heights open up. The headline steps are spread further apart so a
+      // glance finds the structure of a screen. Named roles and weights are
+      // unchanged, so the design intent still holds.
       fontSize: {
-        "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
+        "display-lg": ["34px", { lineHeight: "42px", letterSpacing: "-0.02em", fontWeight: "700" }],
         "display-md": [
-          "24px",
-          { lineHeight: "32px", letterSpacing: "-0.015em", fontWeight: "700" },
+          "26px",
+          { lineHeight: "34px", letterSpacing: "-0.015em", fontWeight: "700" },
         ],
         "headline-lg": [
-          "20px",
-          { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" },
+          "22px",
+          { lineHeight: "30px", letterSpacing: "-0.015em", fontWeight: "700" },
         ],
-        "headline-md": ["18px", { lineHeight: "24px", fontWeight: "600" }],
-        "headline-sm": ["16px", { lineHeight: "22px", fontWeight: "600" }],
-        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
-        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-        "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
-        "label-lg": ["14px", { lineHeight: "20px", fontWeight: "600" }],
-        "label-md": ["12px", { lineHeight: "16px", fontWeight: "600" }],
-        "label-sm": ["11px", { lineHeight: "14px", fontWeight: "500" }],
+        "headline-md": ["18px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }],
+        "headline-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+        "body-lg": ["16px", { lineHeight: "26px", fontWeight: "400" }],
+        "body-md": ["15px", { lineHeight: "24px", fontWeight: "400" }],
+        "body-sm": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+        "label-lg": ["15px", { lineHeight: "22px", fontWeight: "600" }],
+        "label-md": ["13px", { lineHeight: "18px", fontWeight: "600" }],
+        "label-sm": ["12px", { lineHeight: "16px", fontWeight: "600", letterSpacing: "0.01em" }],
         "numeric-stat": [
-          "28px",
-          { lineHeight: "36px", letterSpacing: "-0.01em", fontWeight: "700" },
+          "30px",
+          { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" },
         ],
-        "numeric-table": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+        "numeric-table": ["15px", { lineHeight: "22px", fontWeight: "500" }],
       },
-      keyframes: {
-        "fade-in": {
-          from: { opacity: "0", transform: "translateY(4px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
-        },
+      transitionTimingFunction: {
+        smooth: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
+      // Named animations used across the app. The keyframes themselves live in
+      // globals.css so they can also be driven by plain CSS classes.
       animation: {
-        "fade-in": "fade-in 150ms ease-out",
+        "fade-in": "fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both",
+        "slide-up": "slide-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both",
+        "scale-in": "scale-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both",
+        "rise-in": "rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both",
+        pop: "pop 300ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "pulse-ring": "pulse-ring 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite",
+      },
+      boxShadow: {
+        lift: "0 10px 24px -12px hsl(14 48% 40% / 0.28)",
+        "lift-lg": "0 18px 40px -16px hsl(14 48% 40% / 0.34)",
       },
     },
   },

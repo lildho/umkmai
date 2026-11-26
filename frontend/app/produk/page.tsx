@@ -4,6 +4,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { FoodImage } from "@/components/food-image";
 import { useAuth } from "@/components/auth-provider";
 import { IconBlock, IconCheck, IconEdit, IconPlus, IconSearch } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -164,7 +165,7 @@ export default function ProductsPage() {
         {error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : !products ? (
-          <LoadingState />
+          <LoadingState variant="table" />
         ) : products.length === 0 ? (
           <EmptyState
             title="Tidak ada produk yang cocok"
@@ -198,13 +199,14 @@ export default function ProductsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-low text-body-md text-foreground">
-                  {products.map((product) => {
+                  {products.map((product, index) => {
                     const stock = stockTone(product);
                     const margin = marginPercent(product);
                     return (
                       <tr
                         key={product.id}
-                        className={`transition-colors hover:bg-surface-low/40 ${
+                        style={{ animationDelay: `${Math.min(index, 14) * 25}ms` }}
+                        className={`stagger-item transition-colors duration-200 hover:bg-surface-low ${
                           product.is_active ? "" : "opacity-75"
                         }`}
                       >
@@ -212,13 +214,21 @@ export default function ProductsPage() {
                           {product.sku}
                         </td>
                         <td className="px-4 py-4">
-                          <span
-                            className={`text-headline-sm text-foreground ${
-                              product.is_active ? "" : "line-through decoration-secondary/50"
-                            }`}
-                          >
-                            {product.name}
-                          </span>
+                          <div className="flex items-center gap-3">
+                            <FoodImage
+                              name={product.name}
+                              category={product.category_name}
+                              rounded="rounded-lg"
+                              className="h-11 w-11 shrink-0 transition-transform duration-300 ease-smooth hover:scale-110"
+                            />
+                            <span
+                              className={`text-headline-sm text-foreground ${
+                                product.is_active ? "" : "line-through decoration-secondary/50"
+                              }`}
+                            >
+                              {product.name}
+                            </span>
+                          </div>
                         </td>
                         <td className="px-4 py-4">
                           <span className="inline-flex items-center rounded-full bg-surface-container px-2.5 py-1 text-label-sm font-medium text-surface-onVariant">

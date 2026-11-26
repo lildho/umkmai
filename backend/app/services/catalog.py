@@ -1,7 +1,7 @@
 """Category and product rules (FR-04 to FR-06, FR-11)."""
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models import Category, Product
 from app.schemas.catalog import ProductCreate, ProductUpdate
@@ -75,7 +75,8 @@ def list_products(
             f"Status stok tidak dikenal. Pilihan: {', '.join(STOCK_STATUS_VALUES)}."
         )
 
-    query = select(Product)
+    # Eager load the category, which every row renders.
+    query = select(Product).options(selectinload(Product.category))
 
     if search:
         pattern = f"%{search.strip()}%"
@@ -167,6 +168,7 @@ def low_stock_products(db: Session) -> list[Product]:
     """Active products at or below their minimum stock (FR-11, FR-19)."""
     query = (
         select(Product)
+        .options(selectinload(Product.category))
         .where(Product.is_active.is_(True), Product.stock <= Product.min_stock)
         .order_by(Product.stock, Product.name)
     )

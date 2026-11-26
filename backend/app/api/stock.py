@@ -18,6 +18,7 @@ def _to_movement_out(movement: StockMovement) -> StockMovementOut:
     """Add the product and user names to a movement row."""
     data = StockMovementOut.model_validate(movement)
     data.product_name = movement.product.name if movement.product else None
+    data.user_name = movement.user.name if movement.user else None
     return data
 
 

@@ -82,11 +82,11 @@ export default function RestockPage() {
         {error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : !report ? (
-          <LoadingState label="Menghitung kebutuhan stok..." />
+          <LoadingState label="Menghitung kebutuhan stok..." variant="table" />
         ) : (
           <>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+              <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
                 <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
                   Produk Perlu Dibeli
                 </h3>
@@ -94,7 +94,7 @@ export default function RestockPage() {
                   {formatNumber(report.total_items)}
                 </p>
               </article>
-              <article className="rounded-xl bg-destructive-container/50 p-5 shadow-sm">
+              <article className="interactive rounded-xl bg-destructive-container/50 p-5 shadow-sm hover:shadow-lift">
                 <div className="flex items-start justify-between">
                   <h3 className="text-label-sm font-semibold uppercase tracking-wider text-destructive-onContainer">
                     Mendesak
@@ -108,7 +108,7 @@ export default function RestockPage() {
                   Habis atau tersisa maksimal 3 hari
                 </p>
               </article>
-              <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+              <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
                 <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
                   Dasar Perhitungan
                 </h3>

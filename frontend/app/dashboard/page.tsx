@@ -68,7 +68,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <article className="relative overflow-hidden rounded-xl bg-surface-lowest p-5 shadow-sm">
+            <article className="interactive relative overflow-hidden rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-primary-fixed/30"
@@ -86,7 +86,7 @@ export default function DashboardPage() {
               </p>
             </article>
 
-            <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+            <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
                   Transaksi Hari Ini
@@ -101,7 +101,7 @@ export default function DashboardPage() {
               </p>
             </article>
 
-            <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+            <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
                   Menu Terlaris Hari Ini
@@ -127,7 +127,7 @@ export default function DashboardPage() {
               )}
             </article>
 
-            <article className="rounded-xl bg-tertiary-fixed/30 p-5 shadow-sm">
+            <article className="interactive rounded-xl bg-tertiary-fixed/30 p-5 shadow-sm hover:shadow-lift">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-label-sm font-semibold uppercase tracking-wider text-tertiary">
                   Peringatan Stok
@@ -245,7 +245,7 @@ export default function DashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-surface-container">
                       {data.low_stock.map((item) => (
-                        <tr key={item.product_id} className="transition-colors hover:bg-surface-low/40">
+                        <tr key={item.product_id} className="transition-colors duration-200 hover:bg-surface-low">
                           <td className="px-3 py-3.5">
                             <div className="flex flex-col">
                               <span className="text-headline-sm text-foreground">
@@ -304,7 +304,7 @@ export default function DashboardPage() {
                     return (
                       <li
                         key={product.product_id}
-                        className="flex flex-col gap-1.5 rounded-xl p-3 transition-colors hover:bg-surface-low"
+                        className="pressable flex flex-col gap-1.5 rounded-xl p-3 transition-colors duration-200 hover:bg-surface-low"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex min-w-0 items-center gap-3">
@@ -332,7 +332,7 @@ export default function DashboardPage() {
                         </div>
                         <div className="h-2 w-full overflow-hidden rounded-full bg-surface-container">
                           <div
-                            className="h-full rounded-full bg-primary-container"
+                            className="h-full rounded-full bg-primary-container transition-[width] duration-700 ease-smooth"
                             style={{ width: `${share}%` }}
                           />
                         </div>

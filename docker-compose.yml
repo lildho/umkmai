@@ -46,6 +46,13 @@ services:
 
   frontend:
     build: ./frontend
+    # Production build, not `next dev`. In dev mode Next compiles each route on
+    # first visit, which took 6 to 10 seconds per page over a Windows bind
+    # mount; already-compiled pages answered in 0.2 seconds. Building once at
+    # startup trades a slower container start for fast navigation afterwards.
+    # For hot reload while developing, run `npm run dev` instead:
+    #   docker compose run --rm --service-ports frontend npm run dev
+    command: sh -c "npm run build && npm run start"
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     ports:

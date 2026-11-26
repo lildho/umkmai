@@ -110,7 +110,7 @@ export default function UsersPage() {
         ) : null}
 
         {!users ? (
-          <LoadingState />
+          <LoadingState variant="table" />
         ) : users.length === 0 ? (
           <ErrorState message="Tidak ada akun yang dapat ditampilkan." onRetry={() => void load()} />
         ) : (
@@ -131,7 +131,7 @@ export default function UsersPage() {
                   {users.map((row) => {
                     const self = row.id === currentUser?.id;
                     return (
-                      <tr key={row.id} className="transition-colors hover:bg-surface-low/40">
+                      <tr key={row.id} className="transition-colors duration-200 hover:bg-surface-low">
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-[13px] font-bold text-primary-foreground">

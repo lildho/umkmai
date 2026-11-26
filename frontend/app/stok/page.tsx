@@ -118,7 +118,7 @@ export default function StockPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-          <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+          <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
             <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
               Mutasi Hari Ini
             </h3>
@@ -127,7 +127,7 @@ export default function StockPage() {
             </p>
             <p className="mt-1 text-body-sm text-secondary">Dari 200 mutasi terbaru yang dimuat</p>
           </article>
-          <article className="rounded-xl bg-tertiary-fixed/30 p-5 shadow-sm">
+          <article className="interactive rounded-xl bg-tertiary-fixed/30 p-5 shadow-sm hover:shadow-lift">
             <div className="flex items-start justify-between">
               <h3 className="text-label-sm font-semibold uppercase tracking-wider text-tertiary">
                 Produk Perlu Perhatian
@@ -139,7 +139,7 @@ export default function StockPage() {
             </p>
             <p className="mt-1 text-body-sm text-tertiary">Stok di bawah atau sama dengan minimum</p>
           </article>
-          <article className="rounded-xl bg-surface-lowest p-5 shadow-sm">
+          <article className="interactive rounded-xl bg-surface-lowest p-5 shadow-sm hover:shadow-lift">
             <h3 className="text-label-sm font-semibold uppercase tracking-wider text-secondary">
               Produk Aktif
             </h3>
@@ -222,7 +222,7 @@ export default function StockPage() {
             {error ? (
               <ErrorState message={error} onRetry={() => void load()} />
             ) : !movements ? (
-              <LoadingState />
+              <LoadingState variant="table" />
             ) : visible.length === 0 ? (
               <EmptyState
                 title="Belum ada mutasi stok"
@@ -247,7 +247,7 @@ export default function StockPage() {
                         // "out" stores the quantity sold; the stock went down by it.
                         const signed = movement.type === "out" ? -movement.qty : movement.qty;
                         return (
-                          <tr key={movement.id} className="transition-colors hover:bg-surface-low/40">
+                          <tr key={movement.id} className="transition-colors duration-200 hover:bg-surface-low">
                             <td className="whitespace-nowrap px-4 py-3.5 text-body-sm text-secondary">
                               {formatTanggalWaktu(movement.created_at)}
                             </td>

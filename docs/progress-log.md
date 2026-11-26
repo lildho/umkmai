@@ -813,3 +813,87 @@ Decisions:
 
 Next:
 - Tidak ada pekerjaan kode yang tersisa. Mitigasi R2 tetap perlu disiapkan sebelum demo.
+
+## 2026-11-26 08:15 (Asia/Jakarta)
+
+Planned:
+- Empat permintaan pengguna: hilangkan lag, tambah animasi hover dan klik, beri gambar untuk tiap
+  menu di kasir, serta perbaiki ukuran dan jenis font agar navigasi lebih mudah.
+
+Done:
+
+**1. Lag — diukur dulu, bukan ditebak.** Pengukuran awal menunjukkan dua penyebab berbeda:
+
+| Hal yang diukur | Sebelum | Sesudah |
+|---|---|---|
+| `/api/stock/movements?limit=200` | 2,19 s | 0,15 s |
+| `/api/products` | 0,51 s | 0,15 s |
+| Halaman `/login` | 9,97 s | 0,03 s |
+| Halaman `/` | 9,62 s | 0,09 s |
+| Halaman `/pos` | 5,92 s | 0,05 s |
+
+- Penyebab backend: **N+1 query**. Tidak ada eager loading, sehingga merender 200 baris mutasi
+  memicu 2 query tambahan per baris untuk nama produk dan nama pelaku. Diperbaiki dengan
+  `selectinload` pada mutasi stok, produk, dan penjualan.
+- Penyebab frontend: kontainer menjalankan `next dev`, yang mengompilasi tiap rute saat pertama
+  dikunjungi. Halaman yang sudah terkompilasi menjawab 0,23 detik, yang belum 6 sampai 10 detik.
+  Kontainer sekarang menjalankan build produksi lalu `next start`.
+- Efek samping yang ikut ketahuan dan diperbaiki: kolom **Pelaku** di riwayat mutasi stok selalu
+  menampilkan "—", karena relasi `user` tidak pernah dimuat dan `user_name` tidak pernah diisi
+  oleh route. Sekarang terisi, misalnya "Budi Santoso".
+
+**2. Animasi.** Ditambahkan sistem gerak, bukan efek yang ditempel satu-satu:
+- Satu kurva easing dan tiga durasi di `globals.css`, supaya semua yang bergerak punya karakter sama.
+- Kelas `.interactive` (terangkat saat hover, menekan saat diklik) dan `.pressable`.
+- Kartu produk, kartu KPI, baris tabel, tombol, item navigasi, dan chip semuanya punya respons
+  hover dan klik.
+- Transisi halaman: konten utama diberi `key={pathname}` sehingga animasinya terputar ulang setiap
+  pindah halaman.
+- Indikator aktif di sidebar berupa batang yang tumbuh, bukan sekadar perubahan warna.
+- Daftar dan tabel muncul bertahap dengan jeda bertingkat yang dibatasi, sehingga daftar panjang
+  tidak membuat menunggu.
+- Lencana jumlah item di kasir memakai animasi `pop` setiap angkanya berubah.
+
+**3. Gambar menu.** `components/food-image.tsx`: 13 ilustrasi SVG (kopi dingin, kopi panas, teh,
+jus, air, nasi, mie, ayam, soto, gorengan, roti, dimsum, paket), dipilih dari nama produk lewat
+aturan kata kunci dan jatuh ke kategori bila tidak ada yang cocok. Dipakai di kartu kasir dan
+sebagai thumbnail di daftar produk.
+
+**4. Tipografi.** Tetap Plus Jakarta Sans, tetapi skalanya dinaikkan satu tingkat untuk teks baca:
+`body-md` 14px menjadi 15px dengan line height 20 menjadi 24, `numeric-table` ikut 15px,
+`headline-lg` 20px menjadi 22px, dan `numeric-stat` 28px menjadi 30px. Jarak antar tingkat judul
+dilebarkan supaya struktur layar lebih cepat terbaca. Ditambah `font-variant-numeric: tabular-nums`
+pada angka dan gaya `:focus-visible` tunggal untuk navigasi keyboard.
+
+Verified (hasil nyata):
+- `pytest -q`: **190 passed**.
+- `ruff check .`: All checks passed. `next lint`: No ESLint warnings or errors.
+- `verify_dod.py`: **54/54 pemeriksaan tetap lulus**.
+- Build produksi terpisah sukses.
+- Seluruh sepuluh halaman diukur ulang: **0,02 sampai 0,15 detik**.
+- Diuji langsung di browser: kartu produk di kasir menampilkan ilustrasi, dan mengklik kartu
+  menambahkan "Ayam Geprek Sambal Bawang Rp 30.000" ke keranjang dengan total Rp 30.000 serta
+  tombol simpan menjadi aktif.
+- Kolom Pelaku pada riwayat mutasi terisi nama, bukan "—".
+
+Blocked / issues:
+- Tidak ada yang tersisa. Perlu dicatat bahwa mode produksi menghilangkan hot reload. Cara
+  menjalankan mode dev ditulis sebagai komentar di `docker-compose.yml`.
+
+Decisions:
+- **Ilustrasi SVG lokal, bukan foto dari layanan luar.** Tiga alasan: demo berjalan di laptop
+  tanpa jaminan internet dan CDN foto yang gagal akan meninggalkan ikon gambar rusak di layar
+  kasir; PRD bagian 6 tidak punya kolom gambar pada tabel `products`, sehingga memakai foto berarti
+  mengubah model data yang sudah disepakati; dan ilustrasi memakai token desain yang sama sehingga
+  grid terbaca sebagai satu produk, bukan kumpulan foto orang lain. Mengganti ke foto sungguhan
+  nanti cukup mengubah satu berkas.
+- **Pencocokan lewat nama produk, bukan kolom database.** Menjaga model data PRD tetap utuh.
+- `prefers-reduced-motion` dihormati penuh: semua animasi dimatikan bagi yang memintanya. Ini bukan
+  pemanis, gerakan besar benar-benar mengganggu bagi penderita gangguan vestibular.
+- Status memuat diganti dari spinner menjadi skeleton yang berbentuk seperti isi yang akan datang,
+  sehingga tata letak tidak melompat saat data tiba.
+- Mode produksi dipilih sebagai default karena proyek sudah lengkap fiturnya dan yang dibutuhkan
+  sekarang adalah kecepatan saat dipakai dan didemokan.
+
+Next:
+- Tidak ada pekerjaan kode yang tersisa. Mitigasi R2 tetap perlu disiapkan sebelum demo.

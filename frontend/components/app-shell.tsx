@@ -83,7 +83,7 @@ export function AppShell({
   if (loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-8">
-        <LoadingState label="Memeriksa sesi..." />
+        <LoadingState label="Memeriksa sesi..." variant="plain" />
       </div>
     );
   }
@@ -95,7 +95,7 @@ export function AppShell({
       <aside className="fixed left-0 top-0 z-50 hidden h-full w-sidebar flex-col justify-between border-r border-surface-highest bg-surface-lowest lg:flex">
         <div className="flex flex-col">
           <div className="flex h-16 items-center gap-3 border-b border-surface-highest px-6">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-container text-primary-foreground shadow-sm">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-container text-primary-foreground shadow-sm transition-transform duration-300 ease-smooth hover:rotate-6 hover:scale-105">
               <IconCup className="h-5 w-5" />
             </span>
             <span className="flex min-w-0 flex-col">
@@ -131,15 +131,24 @@ export function AppShell({
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-body-md transition-colors",
+                    "group/nav pressable relative flex items-center gap-3 overflow-hidden rounded-lg px-3 py-2.5 text-body-md transition-all duration-200 ease-smooth",
                     active
                       ? "bg-primary-fixed/50 font-semibold text-primary-container"
-                      : "font-medium text-surface-onVariant hover:bg-surface-low hover:text-foreground",
+                      : "font-medium text-surface-onVariant hover:translate-x-0.5 hover:bg-surface-low hover:text-foreground",
                   )}
                 >
+                  {/* A bar that grows in on the active item, so the eye can
+                      find the current page without reading the labels. */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute left-0 top-1/2 w-1 -translate-y-1/2 rounded-r-full bg-primary-container transition-all duration-300 ease-smooth",
+                      active ? "h-6 opacity-100" : "h-0 opacity-0",
+                    )}
+                  />
                   <Glyph
                     className={cn(
-                      "h-[18px] w-[18px] shrink-0",
+                      "h-[18px] w-[18px] shrink-0 transition-transform duration-200 ease-smooth group-hover/nav:scale-110",
                       active ? "text-primary-container" : "text-secondary",
                     )}
                   />
@@ -169,7 +178,7 @@ export function AppShell({
           <div className="grid grid-cols-2 gap-2 border-t border-surface-container pt-3">
             <Link
               href="/profil"
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-body-sm font-medium text-secondary transition-colors hover:bg-surface-low hover:text-foreground"
+              className="pressable inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-body-sm font-medium text-secondary transition-colors hover:bg-surface-low hover:text-foreground"
             >
               <IconUser className="h-3.5 w-3.5" />
               Profil
@@ -177,7 +186,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-body-sm font-medium text-destructive transition-colors hover:bg-destructive-container/40"
+              className="pressable inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-body-sm font-medium text-destructive transition-colors hover:bg-destructive-container/40"
             >
               <IconLogout className="h-3.5 w-3.5" />
               Keluar
@@ -189,7 +198,9 @@ export function AppShell({
       <div className="lg:pl-sidebar">
         <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-surface-highest bg-surface-lowest/90 px-margin backdrop-blur-md lg:px-margin-desktop">
           <div className="flex min-w-0 items-center gap-3">
-            <h1 className="truncate text-headline-lg text-foreground">{title}</h1>
+            <h1 key={title} className="animate-fade-in truncate text-headline-lg text-foreground">
+              {title}
+            </h1>
             <span className="hidden shrink-0 rounded-full bg-primary-container/15 px-2.5 py-0.5 text-label-sm font-semibold text-primary-container sm:inline-flex">
               {ROLE_LABELS[user.role]}
             </span>
@@ -213,10 +224,10 @@ export function AppShell({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "shrink-0 rounded-lg px-3 py-1.5 text-label-md transition-colors",
+                    "pressable shrink-0 rounded-lg px-3 py-1.5 text-label-md transition-all duration-200 ease-smooth",
                     active
-                      ? "bg-primary-fixed/50 text-primary-container"
-                      : "text-secondary hover:bg-surface-low",
+                      ? "bg-primary-fixed/50 font-semibold text-primary-container shadow-sm"
+                      : "text-secondary hover:bg-surface-low hover:text-foreground",
                   )}
                 >
                   {item.label}
@@ -225,7 +236,14 @@ export function AppShell({
             })}
         </nav>
 
-        <main className="min-h-[calc(100vh-4rem)] p-margin lg:p-margin-desktop">{children}</main>
+        {/* Keyed by route so the entrance replays on every navigation, which
+            makes moving between screens feel like a step rather than a jump. */}
+        <main
+          key={pathname}
+          className="min-h-[calc(100vh-4rem)] animate-slide-up p-margin lg:p-margin-desktop"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

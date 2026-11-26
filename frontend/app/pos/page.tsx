@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { FoodImage } from "@/components/food-image";
 import {
   IconBank,
   IconCheckCircle,
@@ -199,56 +200,82 @@ export default function PosPage() {
             />
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((product) => {
+              {visible.map((product, index) => {
                 const inCart = cart.find((line) => line.product.id === product.id)?.qty ?? 0;
                 const soldOut = product.stock <= 0;
                 const maxed = inCart >= product.stock;
                 return (
                   <article
                     key={product.id}
-                    className={`flex flex-col rounded-xl bg-surface-lowest p-4 shadow-sm transition-opacity ${
-                      soldOut ? "opacity-60" : ""
-                    }`}
+                    style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}
+                    className={`stagger-item interactive group flex flex-col overflow-hidden rounded-xl bg-surface-lowest shadow-sm hover:shadow-lift ${
+                      soldOut ? "opacity-70" : "cursor-pointer"
+                    } ${inCart > 0 ? "ring-2 ring-primary-container" : ""}`}
+                    onClick={() => {
+                      if (!soldOut && !maxed) addToCart(product);
+                    }}
                   >
-                    <div className="mb-3 flex items-start justify-between gap-2">
-                      <span className="inline-flex rounded-full bg-surface-container px-2.5 py-1 text-label-sm text-surface-onVariant">
+                    <div className="relative">
+                      <FoodImage
+                        name={product.name}
+                        category={product.category_name}
+                        rounded="rounded-none"
+                        className="h-28 w-full transition-transform duration-500 ease-smooth group-hover:scale-105"
+                      />
+                      <span className="absolute left-2.5 top-2.5 inline-flex rounded-full bg-surface-lowest/90 px-2.5 py-1 text-label-sm text-surface-onVariant backdrop-blur-sm">
                         {product.category_name ?? "Tanpa kategori"}
                       </span>
-                      {soldOut ? (
-                        <Badge tone="danger">Habis</Badge>
-                      ) : (
-                        <Badge tone={product.is_low_stock ? "warning" : "neutral"} dot>
-                          Stok {formatNumber(product.stock)}
-                        </Badge>
-                      )}
-                    </div>
-
-                    <h3 className="text-headline-sm text-foreground">{product.name}</h3>
-                    <p className="mt-0.5 text-body-sm text-secondary">
-                      {product.sku} · per {product.unit}
-                    </p>
-
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <span className="numeric text-headline-md font-bold text-primary-container">
-                        {formatRupiah(product.price)}
+                      <span className="absolute right-2.5 top-2.5">
+                        {soldOut ? (
+                          <Badge tone="danger">Habis</Badge>
+                        ) : (
+                          <Badge tone={product.is_low_stock ? "warning" : "neutral"} dot>
+                            Stok {formatNumber(product.stock)}
+                          </Badge>
+                        )}
                       </span>
-                      <button
-                        type="button"
-                        disabled={soldOut || maxed}
-                        onClick={() => addToCart(product)}
-                        aria-label={`Tambah ${product.name} ke keranjang`}
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-container text-foreground transition-colors hover:bg-primary-container hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-surface-container disabled:hover:text-foreground"
-                      >
-                        <IconPlus className="h-5 w-5" />
-                      </button>
+                      {inCart > 0 ? (
+                        <span
+                          key={inCart}
+                          className="absolute bottom-2.5 right-2.5 flex h-7 min-w-7 animate-pop items-center justify-center rounded-full bg-primary-container px-2 text-label-md text-primary-foreground shadow-lift"
+                        >
+                          {inCart}
+                        </span>
+                      ) : null}
                     </div>
 
-                    {inCart > 0 ? (
-                      <p className="mt-2 text-label-sm font-semibold text-primary-container">
-                        {inCart} di keranjang
-                        {maxed ? " · mencapai batas stok" : ""}
+                    <div className="flex flex-1 flex-col p-4">
+                      <h3 className="text-headline-sm text-foreground transition-colors group-hover:text-primary-container">
+                        {product.name}
+                      </h3>
+                      <p className="mt-0.5 text-body-sm text-secondary">
+                        {product.sku} · per {product.unit}
                       </p>
-                    ) : null}
+
+                      <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                        <span className="numeric text-headline-md font-bold text-primary-container">
+                          {formatRupiah(product.price)}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={soldOut || maxed}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            addToCart(product);
+                          }}
+                          aria-label={`Tambah ${product.name} ke keranjang`}
+                          className="pressable flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-container text-foreground transition-all duration-200 ease-smooth group-hover:bg-primary-container group-hover:text-primary-foreground hover:rotate-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:group-hover:bg-surface-container disabled:group-hover:text-foreground disabled:hover:rotate-0"
+                        >
+                          <IconPlus className="h-5 w-5" />
+                        </button>
+                      </div>
+
+                      {maxed && !soldOut ? (
+                        <p className="mt-2 animate-fade-in text-label-sm font-semibold text-tertiary">
+                          Mencapai batas stok
+                        </p>
+                      ) : null}
+                    </div>
                   </article>
                 );
               })}

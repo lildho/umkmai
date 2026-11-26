@@ -171,7 +171,7 @@ def list_sales(
     A cashier sees only their own sales. The restriction is applied here, in the
     query, not by filtering after the fact.
     """
-    query = select(Sale)
+    query = select(Sale).options(selectinload(Sale.cashier))
     if viewer.role != UserRole.OWNER:
         query = query.where(Sale.cashier_id == viewer.id)
     if date_from is not None:
@@ -190,7 +190,12 @@ def get_sale_for_viewer(db: Session, sale_id: int, viewer: User) -> Sale:
     belongs to another cashier.
     """
     sale = db.scalar(
-        select(Sale).where(Sale.id == sale_id).options(selectinload(Sale.items))
+        select(Sale)
+        .where(Sale.id == sale_id)
+        .options(
+            selectinload(Sale.items).selectinload(SaleItem.product),
+            selectinload(Sale.cashier),
+        )
     )
     if sale is None:
         raise NotFoundError("Transaksi tidak ditemukan.")
