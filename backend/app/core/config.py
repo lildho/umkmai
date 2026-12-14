@@ -2,7 +2,19 @@
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _ensure_psycopg_driver(url: str) -> str:
+    """Normalize managed-Postgres URLs (postgresql:// or postgres://) to psycopg v3."""
+    if not url:
+        return url
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
 
 
 class Settings(BaseSettings):
@@ -40,8 +52,22 @@ class Settings(BaseSettings):
     # Without this a sale at 21.00 Jakarta would be counted on the next day.
     business_timezone: str = "Asia/Jakarta"
 
-    # CORS
+    # CORS (comma-separated origins allowed for production + preview deployments)
     frontend_origin: str = "http://localhost:3000"
+
+    @field_validator("database_url", "ai_database_url", mode="before")
+    @classmethod
+    def _normalize_db_urls(cls, value: str) -> str:
+        return _ensure_psycopg_driver(value) if isinstance(value, str) else value
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        origins = [
+            origin.strip().rstrip("/")
+            for origin in self.frontend_origin.split(",")
+            if origin.strip()
+        ]
+        return origins or ["http://localhost:3000"]
 
 
 @lru_cache

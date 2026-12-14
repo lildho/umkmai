@@ -17,7 +17,7 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.frontend_origin],
+        allow_origins=settings.allowed_origins,
         # Required so the browser sends the httpOnly session cookie.
         allow_credentials=True,
         allow_methods=["*"],

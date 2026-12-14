@@ -44,7 +44,14 @@ def login(payload: LoginRequest, response: Response, db: DbSession) -> UserOut:
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(response: Response) -> None:
     """Clear the session cookie (FR-01)."""
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+    settings = get_settings()
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        httponly=True,
+        samesite="lax",
+        secure=settings.app_env == "production",
+        path="/",
+    )
 
 
 @router.get("/me", response_model=UserOut)

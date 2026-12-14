@@ -22,7 +22,7 @@ import type {
   UserRole,
 } from "@/lib/types";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
 /** An error carrying the HTTP status, so callers can tell 401 from 422. */
 export class ApiError extends Error {

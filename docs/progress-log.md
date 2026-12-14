@@ -941,3 +941,53 @@ Decisions:
 Next:
 - Tidak ada pekerjaan kode yang tersisa. Mitigasi R2 tetap perlu disiapkan
   sebelum demo.
+
+## 2026-12-14 11:44 (Asia/Jakarta)
+
+Planned:
+- Menyiapkan proyek agar siap di-deploy ke layanan hosting gratis (Neon + Render + Vercel)
+  serta membuat database Neon beserta role read-only `umkm_ai` dan verifikasi isolasinya.
+
+Done:
+- Membuat project Neon `umkm-kuliner` (`steep-firefly-46196373`, region `aws-ap-southeast-1`,
+  PostgreSQL 16, database `umkm`, owner `umkm_owner`) dan role `umkm_ai`.
+- Mencabut seluruh hak akses tabel/sequence dan default privileges dari `umkm_ai`, menjalankan
+  `alembic upgrade head`, lalu memastikan `GRANT SELECT` hanya berlaku pada `v_sales_flat`,
+  `v_stock_current`, dan `v_stock_movements`.
+- Menjalankan `db/seed.py --reset` ke Neon (2 akun demo, 4 kategori, 30 produk, 1.869 transaksi /
+  3.320 baris penjualan sintetis).
+- Menyimpan seluruh variabel environment production ke `.env.production.local` (tercakup
+  `.gitignore`, tidak pernah di-commit).
+- Menambahkan proxy `/api/*` via `rewrites()` di `frontend/next.config.ts` dan penyesuaian
+  `frontend/lib/api.ts` agar cookie sesi `httpOnly` (`SameSite=lax`) tetap *same-origin* saat
+  frontend (Vercel) dan backend (Render) berbeda domain.
+- Menambahkan normalisasi URL `postgresql://` / `postgres://` → `postgresql+psycopg://` dan
+  dukungan multi-origin `FRONTEND_ORIGIN` di `backend/app/core/config.py` & `backend/app/main.py`,
+  menyamakan atribut cookie `logout` di `backend/app/api/auth.py`, memisahkan `--reload` lokal
+  ke `docker-compose.yml` agar `backend/Dockerfile` memakai `${PORT:-8000}` untuk production,
+  serta menambah `render.yaml` dan panduan `docs/deploy.md`.
+
+Verified (hasil nyata):
+- Isolasi role `umkm_ai` diuji langsung lewat `app.ai.executor` ke Neon:
+  `readonly_role_is_ready: True`; `SELECT` pada ketiga view berhasil (3.320 / 30 / 3.430 baris);
+  `SELECT users` dan `SELECT products` ditolak (`permission denied`); `UPDATE`, `DROP TABLE`,
+  dan `CREATE TABLE` ditolak (`cannot execute ... in a read-only transaction`).
+- Uji end-to-end backend (`APP_ENV=production`) terhadap Neon: `/health` (`database: ok`),
+  login Pemilik dengan cookie `Secure`/`HttpOnly`, `/api/auth/me`, `/api/dashboard`,
+  `/api/ai/restock` (5 item), hingga logout dan `/api/auth/me` kembali 401 — seluruhnya lulus.
+- `git check-ignore -v .env.production.local` mengonfirmasi berkas rahasia terabaikan git.
+
+Blocked / issues:
+- Docker Desktop tidak berjalan saat sesi ini sehingga `tsc`/`next lint` di kontainer frontend
+  belum dijalankan ulang; pemeriksaan sintaks backend dan live E2E ke Neon sudah lulus.
+
+Decisions:
+- Menggunakan proxy `rewrites()` Next.js untuk `/api/*` daripada melonggarkan cookie ke
+  `SameSite=None`, sehingga cookie tetap *same-origin* dan tidak diblokir kebijakan third-party
+  cookie browser.
+- Menggunakan koneksi Direct (non-pooler) Neon untuk `AI_DATABASE_URL` karena `executor.py`
+  mengirim parameter startup `statement_timeout` dan `default_transaction_read_only=on`.
+
+Next:
+- Push repo ke GitHub, deploy backend di Render (`render.yaml`), deploy frontend di Vercel
+  (`BACKEND_URL`), lalu set `FRONTEND_ORIGIN` di Render ke URL Vercel final.
