@@ -1,9 +1,9 @@
-# Panduan Deploy Gratis (Neon + Render + Vercel)
+# Panduan Deploy Gratis Tanpa Kartu Kredit (Neon + Vercel)
 
-Aplikasi ini sudah disiapkan untuk di-deploy gratis tanpa kartu kredit dengan arsitektur:
+Aplikasi ini siap di-deploy **100% gratis tanpa kartu kredit** dengan arsitektur:
 
 - **Database:** Neon Lakebase Postgres 16 (region `aws-ap-southeast-1`, Singapore) — sudah dilengkapi role read-only `umkm_ai`.
-- **Backend (FastAPI):** Render (Free Web Service, Singapore) *atau* Hugging Face Spaces (Docker SDK).
+- **Backend (FastAPI):** Vercel (Python Serverless Function, `backend/api/index.py` + `backend/vercel.json`, `maxDuration: 60` detik).
 - **Frontend (Next.js):** Vercel (Hobby / Free), mem-proxy `/api/*` ke backend lewat `rewrites()` di `frontend/next.config.ts` agar cookie sesi `httpOnly` (`SameSite=lax`) tetap *same-origin*.
 - **AI LLM:** Groq (`openai/gpt-oss-120b`).
 
@@ -11,57 +11,47 @@ Aplikasi ini sudah disiapkan untuk di-deploy gratis tanpa kartu kredit dengan ar
 
 ---
 
-## 1. Push Repository ke GitHub
+## 1. Deploy Backend di Vercel
 
-Jika repo belum terhubung ke GitHub, buat repository baru di GitHub lalu jalankan:
-
-```bash
-git remote add origin https://github.com/<username>/<nama-repo>.git
-git push -u origin master
-```
-
----
-
-## 2. Deploy Backend di Render (Gratis, Region Singapore)
-
-### Opsi A — Otomatis dengan Blueprint (`render.yaml`)
-1. Buka [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint**.
-2. Pilih repository GitHub ini. Render otomatis membaca `render.yaml`.
-3. Isi 4 variabel yang diminta (salin dari `.env.production.local`):
+1. Buka [vercel.com/new](https://vercel.com/new) dan import repository GitHub `lildho/umkmai`.
+2. Ubah pengaturan berikut sebelum klik Deploy:
+   - **Project Name:** misalnya `umkmai-api`
+   - **Root Directory:** klik *Edit* → pilih **`backend`**
+   - **Framework Preset:** biarkan *Other* (atau *FastAPI* jika terdeteksi otomatis)
+3. Buka bagian **Environment Variables** → salin/paste isi berkas `.env.production.local`:
    - `DATABASE_URL`
-   - `AI_DATABASE_URL` *(wajib pakai URL **direct** tanpa `-pooler`)*
+   - `AI_DATABASE_URL` *(URL **direct** Neon tanpa `-pooler`)*
+   - `APP_ENV` = `production`
+   - `DEBUG` = `false`
+   - `SECRET_KEY`
+   - `BUSINESS_TIMEZONE` = `Asia/Jakarta`
+   - `FRONTEND_ORIGIN` = `https://placeholder.vercel.app` *(akan diperbarui di langkah 2)*
+   - `LLM_PROVIDER` = `groq`
+   - `LLM_MODEL` = `openai/gpt-oss-120b`
+   - `LLM_BASE_URL` = `https://api.groq.com/openai/v1`
    - `LLM_API_KEY`
-   - `FRONTEND_ORIGIN` *(isi sementara `https://placeholder.vercel.app`, lalu perbarui setelah langkah 3)*
-4. Klik **Apply**, tunggu build selesai, lalu verifikasi `https://<service-anda>.onrender.com/health` membalas `"database": "ok"`.
-
-### Opsi B — Manual Web Service
-- **Root Directory:** `backend`
-- **Runtime:** Python 3
-- **Build Command:** `pip install -r requirements.txt`
-- **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Health Check Path:** `/health`
-- **Environment Variables:** salin seluruh variabel dari `.env.production.local`.
-
-> **Catatan Free Tier Render:** service akan tidur (*sleep*) setelah 15 menit tanpa trafik (cold start ~30–50 detik pada akses pertama). Sebelum presentasi/demo, buka `/health` 1 menit sebelumnya agar backend hangat.
-
----
-
-## 3. Deploy Frontend di Vercel (Gratis)
-
-1. Buka [vercel.com/new](https://vercel.com/new) dan import repository GitHub ini.
-2. Pada pengaturan project:
-   - **Framework Preset:** Next.js
-   - **Root Directory:** `frontend`
-3. Tambahkan **Environment Variable**:
-   - `BACKEND_URL` = `https://<service-anda>.onrender.com` *(tanpa garis miring di akhir)*
-   - Tidak perlu mengatur `NEXT_PUBLIC_API_URL` — saat `BACKEND_URL` diisi, `next.config.ts` otomatis mengarahkan request browser ke `/api/*` di origin Vercel lalu meneruskannya ke Render sehingga cookie sesi tetap *same-origin*.
 4. Klik **Deploy**.
-5. Setelah mendapat URL Vercel (misalnya `https://umkm-kuliner.vercel.app`), kembali ke **Render → Environment** dan perbarui:
-   - `FRONTEND_ORIGIN` = `https://umkm-kuliner.vercel.app`
+5. Setelah selesai, buka `https://<nama-backend-kamu>.vercel.app/health` dan pastikan membalas `{"status":"ok", ..., "database":"ok"}`.
+   *(Opsional, disarankan: di **Project Settings → Functions → Function Region**, pilih **Singapore (`sin1`)** agar satu region dengan database Neon.)*
 
 ---
 
-## 4. Akun Demo & Verifikasi Pasca-Deploy
+## 2. Deploy Frontend di Vercel
+
+1. Buka [vercel.com/new](https://vercel.com/new) lagi dan import repository yang sama (`lildho/umkmai`).
+2. Ubah pengaturan berikut:
+   - **Project Name:** misalnya `umkmai`
+   - **Root Directory:** klik *Edit* → pilih **`frontend`**
+   - **Framework Preset:** Next.js (otomatis)
+3. Buka **Environment Variables** dan tambahkan **1 variabel saja**:
+   - `BACKEND_URL` = `https://<nama-backend-kamu>.vercel.app` *(tanpa garis miring di akhir)*
+   - Tidak perlu mengatur `NEXT_PUBLIC_API_URL` — saat `BACKEND_URL` diisi, `next.config.ts` otomatis mengarahkan browser ke `/api/*` di origin frontend lalu meneruskannya ke backend sehingga cookie sesi `httpOnly` tetap *same-origin*.
+4. Klik **Deploy**.
+5. Setelah mendapat URL frontend (misalnya `https://umkmai.vercel.app`), kembali ke project **Backend (`umkmai-api`) → Settings → Environment Variables**, ubah `FRONTEND_ORIGIN` menjadi URL frontend tersebut, lalu **Redeploy** backend.
+
+---
+
+## 3. Akun Demo & Verifikasi Pasca-Deploy
 
 Data pada Neon adalah **data sintetis** hasil `db/seed.py`:
 
@@ -71,7 +61,13 @@ Data pada Neon adalah **data sintetis** hasil `db/seed.py`:
 | Kasir | `kasir@kuliner.id` | `kasir12345` |
 
 Checklist cepat setelah live:
-1. Login sebagai Pemilik → pastikan masuk ke `/dashboard` dan refresh halaman tetap login (membuktikan cookie `httpOnly` berhasil).
+1. Login sebagai Pemilik → masuk `/dashboard`, lalu refresh halaman dan pastikan tetap login (membuktikan cookie `httpOnly` bekerja).
 2. Buka `/pos`, buat 1 transaksi, pastikan stok berkurang.
 3. Buka `/ai` dan tanyakan *"Berapa total omzet dari semua transaksi yang selesai?"* (membuktikan role `umkm_ai` + Groq berjalan).
 4. Login sebagai Kasir di jendela incognito → pastikan akses ke `/dashboard` atau `/ai` ditolak.
+
+---
+
+## Alternatif Backend Lain (Jika Perlu Container Penuh)
+- **Hugging Face Spaces (Docker SDK):** gratis 2 vCPU / 16 GB RAM tanpa kartu kredit, menggunakan `backend/Dockerfile` (`PORT=7860`).
+- **Render:** `render.yaml` tetap tersedia di root repo apabila memakai akun Render yang sudah terverifikasi.

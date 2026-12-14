@@ -12,7 +12,14 @@ class Base(DeclarativeBase):
     """Base class for all ORM models."""
 
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True, future=True)
+engine = create_engine(
+    get_settings().database_url,
+    pool_pre_ping=True,
+    pool_size=2,
+    max_overflow=3,
+    pool_recycle=300,
+    future=True,
+)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, future=True)
 
 
