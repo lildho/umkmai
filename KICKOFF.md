@@ -8,7 +8,7 @@
 4. Siapkan API key LLM (disimpan di `.env`, jangan di-commit) dan pastikan Docker berjalan.
 5. Jalankan fase di bawah satu per satu. Tempel satu prompt, tunggu selesai, cek hasilnya, baru lanjut. Jangan gabung beberapa fase dalam satu prompt.
 
-Catatan: kalau Figma MCP tidak tersedia di Claude Code desktop lo, di Fase 1 pakai jalur cadangan yang tertulis di prompt-nya.
+Catatan: desain UI/UX sudah dibuat di Google Stitch dan tidak didesain ulang oleh Claude Code. Pastikan Stitch MCP terpasang di Claude Code desktop dan project Stitch untuk sistem ini bisa diakses. Fase 1 akan memverifikasi project-nya sebelum lanjut.
 
 ---
 
@@ -20,26 +20,28 @@ Baca PRD.md dan CLAUDE.md. Buat scaffold proyek sesuai struktur di CLAUDE.md:
 - frontend Next.js App Router + TypeScript + Tailwind + shadcn/ui, halaman placeholder.
 - docker-compose.yml: postgres, backend, frontend. Sediakan .env.example. .gitignore harus mengecualikan .env.
 - README.md awal: cara menjalankan dan catatan bahwa data seed bersifat sintetis.
-- docs/progress-log.md dan docs/risk-register.md (isi risiko R1-R6 dari PRD bagian 12).
+- docs/progress-log.md dan docs/risk-register.md (isi risiko R1-R7 dari PRD bagian 12).
 Verifikasi dengan `docker compose up` dan cek /health. Setelah itu commit dengan Conventional Commits,
 tulis entri di docs/progress-log.md, lalu berhenti dan laporkan singkat.
 ```
 
-## Fase 1 — UI/UX
+## Fase 1 — Ambil Desain dari Stitch dan Audit Cakupan
 
 ```
-Kerjakan UI/UX berdasarkan PRD.md bagian 9 (12 layar) dan arah desain di sana.
-Urutan:
-1. Tulis user flow per peran (Pemilik, Kasir) sebagai diagram Mermaid di docs/ui/user-flows.md.
-2. Tentukan design tokens (warna, tipografi, radius, spacing) di docs/ui/design-tokens.md.
-3. Buat wireframe lalu mockup hi-fi untuk 12 layar di Figma memakai Figma MCP: cek akun, buat file baru,
-   lalu bangun layar. Mulai dari layar inti (Login, Dashboard, Kasir, AI Assistant), baru sisanya.
-   Sertakan keadaan kosong, memuat, dan error untuk layar utama.
-4. Ekspor screenshot tiap layar ke docs/ui/ dan catat link file Figma di docs/ui/README.md.
-Jalur cadangan bila Figma MCP tidak tersedia: bangun layar sebagai halaman statis Tailwind/shadcn di
-frontend/ (tanpa logika), ambil screenshot ke docs/ui/.
-Layar kasir harus ramah sentuhan untuk tablet. Semua teks UI berbahasa Indonesia.
-Setelah selesai: update docs/progress-log.md, commit, berhenti dan laporkan singkat.
+Desain UI/UX sudah dibuat di Google Stitch dan menjadi sumber kebenaran tampilan. Jangan mendesain ulang.
+1. Pakai Stitch MCP yang terpasang: tampilkan project dan layar Stitch yang tersedia. Pilih project yang sesuai
+   dengan sistem ini (inventaris dan penjualan UMKM kuliner). Jika tidak ada yang cocok atau kamu ragu,
+   berhenti dan tanyakan project mana yang dipakai. Jangan menebak.
+2. Ambil semua layar project itu (gambar, dan kode/HTML bila tersedia) dan simpan ke docs/ui/stitch/.
+3. Petakan layar Stitch terhadap 12 layar di PRD.md bagian 9. Tulis docs/ui/coverage.md dengan kolom:
+   layar PRD, layar Stitch, status (ada / kurang / berbeda), catatan.
+4. Ekstrak design tokens dari desain Stitch (warna, tipografi, radius, spacing) ke docs/ui/design-tokens.md.
+5. Untuk layar yang tidak ada di Stitch (kemungkinan AI Assistant dan Restock), jangan mengarang gaya baru.
+   Catat sebagai gap di coverage.md dan rencanakan membangunnya dengan bahasa visual yang sama.
+6. Layar atau fitur di Stitch yang di luar scope PRD (misalnya payment gateway) tidak dibangun. Catat di coverage.md.
+Aturan: fungsi mengikuti PRD, tampilan mengikuti Stitch. Jika keduanya bentrok, catat di docs/progress-log.md
+dan jangan diam-diam mengubah salah satunya.
+Setelah selesai: update docs/progress-log.md, commit, berhenti dan laporkan ringkasan coverage.
 ```
 
 ## Fase 2 — Backend
@@ -61,7 +63,9 @@ Jalankan semua tes dan tampilkan hasil nyata. Update docs/progress-log.md, commi
 ## Fase 3 — Frontend
 
 ```
-Implementasikan frontend dari desain Fase 1 (Figma bila ada, atau screenshot di docs/ui/).
+Implementasikan frontend dari desain Stitch (hasil Fase 1 di docs/ui/stitch/, status per layar di docs/ui/coverage.md;
+ambil ulang dari Stitch MCP bila perlu). Terjemahkan ke Next.js + Tailwind + shadcn/ui, jangan menempel HTML ekspor
+mentah, dan pertahankan tampilan (layout, warna, tipografi, spacing).
 Hubungkan ke endpoint backend. Kerjakan layar 1-8, 11, dan 12 dari PRD bagian 9 (layar 9 dan 10 menunggu Fase 4).
 Gunakan komponen shadcn/ui dan design tokens dari docs/ui/design-tokens.md. Teks UI berbahasa Indonesia,
 format Rupiah dan tanggal Indonesia. Terapkan pembatasan menu per peran, tapi ingat otorisasi sebenarnya di server.
@@ -82,6 +86,7 @@ Implementasikan AI Business Assistant sesuai PRD.md bagian 7, dengan urutan ini:
    Provider dan model dibaca dari env (LLM_PROVIDER, LLM_MODEL, LLM_API_KEY).
 4. Endpoint chat (hanya pemilik) yang mengembalikan jawaban, SQL, tabel, dan saran grafik. Catat ke ai_query_logs.
 5. UI layar 9 (chat dengan SQL yang bisa dibuka, tabel/grafik, umpan balik) dan layar 10 (restock).
+   Ikuti desain Stitch bila ada. Jika belum ada, pakai bahasa visual dan komponen yang sama dengan layar lain.
 6. Evaluasi: tulis eval/questions.yaml (15 pertanyaan data dengan SQL acuan + 5 adversarial sesuai PRD 7.4),
    buat skrip eval/run_eval, jalankan sungguhan, simpan hasil nyata ke eval/results.md
    (akurasi eksekusi, penolakan adversarial, latensi median dan terburuk). Jangan membulatkan atau menghaluskan angka.

@@ -17,6 +17,14 @@ Project: UMKM Kuliner inventory and sales system with an AI Business Assistant. 
 - Frontend: Next.js (App Router), TypeScript, Tailwind, shadcn/ui.
 - Run everything with `docker compose up`.
 
+## UI source of truth
+
+- The UI/UX design was made by the developer in Google Stitch. It is the source of truth for **appearance**. `PRD.md` is the source of truth for **behavior**.
+- Do not redesign. Fetch screens through the Stitch MCP and translate them into Next.js + Tailwind + shadcn/ui. Do not paste raw exported HTML.
+- Verify you are reading the correct Stitch project (inventory and sales for a food and beverage MSME). If unsure, stop and ask.
+- A screen missing from Stitch is built in the same visual language and recorded as a gap in `docs/ui/coverage.md`. A Stitch screen or feature outside the PRD scope (for example a payment gateway) is not built and is recorded in the same file.
+- If Stitch and the PRD conflict, do not silently change either one. Record it in `docs/progress-log.md`.
+
 ## Layout
 
 ```
@@ -24,7 +32,7 @@ backend/    FastAPI app, models, migrations, tests, AI assistant module
 frontend/   Next.js app
 db/         init SQL (read-only AI role, views), seed generator
 eval/       questions.yaml, run_eval script, results.md
-docs/       progress-log.md, risk-register.md, ui/ (screenshots, exports)
+docs/       progress-log.md, risk-register.md, ui/ (stitch/ exports, coverage.md, design-tokens.md)
 PRD.md  CLAUDE.md  KICKOFF.md  README.md
 ```
 

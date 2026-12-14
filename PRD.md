@@ -4,7 +4,7 @@
 |---|---|
 | Mata kuliah | Manajemen Proyek Perangkat Lunak (MPPL) |
 | Pengembang | Ridho Fadlallah (individu) |
-| Versi dokumen | 0.1 |
+| Versi dokumen | 0.2 (lihat Riwayat Perubahan di akhir dokumen) |
 | Tanggal | 2026-11-24 |
 | Status | Draft awal, dasar untuk pengerjaan |
 
@@ -170,11 +170,15 @@ Data contoh bersifat **sintetis** (bukan data usaha nyata) dan harus diberi labe
 | 11 | Manajemen pengguna | Pemilik |
 | 12 | Profil dan ganti password | Semua |
 
-Arah desain:
-- Bersih, mode terang, nuansa hangat yang cocok untuk F&B. Satu warna aksen, tipografi mudah dibaca.
+Sumber desain:
+- Desain UI/UX dibuat oleh pengembang di Google Stitch dan menjadi **sumber kebenaran tampilan**. Daftar layar di atas adalah **daftar periksa cakupan**, bukan perintah mendesain ulang.
+- Pembagian otoritas: fungsi mengikuti PRD, tampilan mengikuti Stitch. Layar atau fitur di Stitch yang di luar scope PRD tidak dibangun dan dicatat.
+- Layar yang belum ada di Stitch dibangun dengan bahasa visual dan komponen yang sama dengan layar lain, lalu dicatat sebagai gap di `docs/ui/coverage.md`.
+
+Pedoman umum (berlaku untuk layar yang belum tercakup Stitch):
+- Bersih, mode terang, satu warna aksen, tipografi mudah dibaca.
 - Layar kasir ramah sentuhan (target tablet): tombol besar, alur tambah item cepat, ringkasan keranjang selalu terlihat.
-- Setiap layar mendefinisikan keadaan kosong, memuat, dan error.
-- Deliverable UI/UX: user flow per peran, wireframe, mockup hi-fi, dan komponen berulang (design tokens).
+- Setiap layar menangani keadaan kosong, memuat, dan error.
 
 ## 10. Kriteria Selesai (Definition of Done)
 
@@ -191,7 +195,7 @@ Arah desain:
 | Tahap | Isi | Target |
 |---|---|---|
 | T0 | Scaffold repo, Docker Compose, CI lint dasar | Hari 1 |
-| T1 | UI/UX: user flow, wireframe, hi-fi 12 layar | Hari 1 |
+| T1 | Ambil desain Google Stitch (sudah dibuat pengembang) via Stitch MCP, audit cakupan terhadap 12 layar, ekstrak design tokens | Hari 1 |
 | T2 | Backend: model, migrasi, seed, auth/RBAC, endpoint, tes | Hari 1 |
 | T3 | Frontend dari desain | Hari 2 |
 | T4 | AI Assistant: validator, graf, restock, evaluasi | Hari 2 |
@@ -208,3 +212,11 @@ Arah desain:
 | R4 | Waktu pengerjaan sangat pendek | Kualitas turun | Urutan kerja ketat, commit kecil, buffer di akhir |
 | R5 | AI menghasilkan SQL berbahaya | Kebocoran atau perubahan data | Tiga lapis pertahanan: intent, validator, role read-only |
 | R6 | Data seed tidak realistis | Jawaban AI terlihat janggal | Generator berpola, label sintetis, review manual |
+| R7 | Desain Stitch tidak mencakup semua layar, atau berasal dari project yang salah | Frontend tidak sesuai kebutuhan atau banyak rework | Fase 1 memverifikasi project Stitch dan menulis `docs/ui/coverage.md`. Layar yang kurang dibangun dengan bahasa visual yang sama dan dicatat sebagai gap |
+
+## 13. Riwayat Perubahan
+
+| Versi | Tanggal | Perubahan | Alasan |
+|---|---|---|---|
+| 0.1 | 2026-11-24 | Draft awal PRD. | Dasar pengerjaan. |
+| 0.2 | 2026-11-24 | Desain UI/UX tidak lagi dikerjakan di Claude Code. Desain dibuat di Google Stitch oleh pengembang, dan implementasi mengambil desain itu lewat Stitch MCP. Fase UI/UX diganti pengambilan desain dan audit cakupan. Tambah risiko R7. | Desain sudah selesai di Stitch, sehingga mendesain ulang membuang waktu. |
